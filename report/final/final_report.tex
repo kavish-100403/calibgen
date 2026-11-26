@@ -1,0 +1,427 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=footnotesize]{caption}
+
+\raggedbottom
+\setlength{\tabcolsep}{3.2pt}
+\setlist{nosep, leftmargin=*}
+\newcommand{\B}[1]{\textbf{#1}}
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\newenvironment{fixedtable}{\par\vspace{5pt}\noindent\begin{minipage}{\columnwidth}\centering}%
+{\end{minipage}\par\vspace{4pt}}
+\graphicspath{{figures/}{../milestone3/figures/}}
+
+\begin{document}
+
+\title{CalibGen: Rapid Calibration of Motor-Imagery\\
+Brain--Computer Interfaces with a\\
+Personalized Generative EEG Model\\[4pt]
+\large Final Report}
+
+\author{\IEEEauthorblockN{Divyansh Maurya}
+\IEEEauthorblockA{Net ID: dm6602}
+\and
+\IEEEauthorblockN{Kavish Rajpopat}
+\IEEEauthorblockA{Net ID: kr3565}}
+
+\maketitle
+
+\begin{abstract}
+Motor-imagery brain--computer interfaces (BCIs) need a long calibration session for every new user.
+We asked whether a generative model can turn $k{=}5$--$10$ real trials per class into a useful
+personalized training set. We built a leakage-safe evaluation protocol with a single frozen test,
+strong baselines, and two generators: a class-conditional VAE and a tokenized GPT (residual-VQ
+tokenizer + decoder-only transformer conditioned on the class and on one real trial of the user).
+A transfer-learning baseline (EEGNet pre-trained on 94 other subjects) already closes 72\% of the
+calibration gap with 10 trials per class. Our pre-registered primary test, GPT samples added to this
+baseline, was not met on BCI IV-2a Day~2 (.756 vs.\ .768, $p{=}.65$), and neither more data
+(+54 subjects), 3--7$\times$ larger models, nor classifier-feedback fine-tuning changed this on held-out
+subjects. The same generator does help a decoder trained from scratch: +5.0 points on held-out
+PhysioNet subjects, +2.9 on IV-2a, and, in a pre-registered confirmation on 86 new subjects of an
+unseen dataset (Dreyer2023), +2.8 points (58/28 subjects better, $p{=}.0004$), on par with classical
+augmentation. Throughout, generator-side metrics improved while the benefit for the pre-trained
+decoder did not, which is our main lesson.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}
+
+A motor-imagery BCI decodes imagined left- vs.\ right-hand movement from EEG. Because EEG differs
+strongly between people and sessions, a decoder is normally calibrated on $\sim$72 trials per class
+from the user, a 20--30 minute session before the system can be used. Our goal was to reduce this
+to $k{=}5$--$10$ trials per class.
+
+\B{Question.} Can a generative model, pre-trained on many other subjects, produce synthetic trials
+for a \emph{new} user from only $k$ of that user's real trials, such that a decoder trained on real
++ synthetic trials beats one trained without them?
+
+\B{Success criterion (fixed in Milestone 3, before the test).} On BCI IV-2a Day~2 at $k{=}10$,
+generator-augmented transfer learning (G+B2) is significantly better than transfer learning alone
+(B2), one two-sided Wilcoxon test, $\alpha{=}.05$.
+
+\B{Contributions.}
+(1) A leakage-safe protocol: the test session is opened once per frozen configuration, every later
+experiment is pre-registered with its decision rule, and generator selection uses held-out
+subjects of a different dataset.
+(2) A tokenized GPT generator for EEG that conditions on the class and on a real trial of the user.
+(3) A clear negative result for the primary question and a positive result in the scratch regime,
+with an analysis of why generator quality and downstream utility diverge.
+
+% ===========================================================================
+\section{Data and Protocol}
+
+\begin{fixedtable}
+\captionof{table}{Datasets. Only IV-2a is used for the primary test.}
+\label{tab:data}
+\footnotesize
+\begin{tabular}{@{}lccL{0.38\columnwidth}@{}}
+\toprule
+Dataset & Subj. & Trials & Use\\
+\midrule
+BCI IV-2a & 9 & 2,592 & Day 1: tuning; Day 2: test (opened once)\\
+PhysioNet MMI & 109 & 9,795 & pre-training (94); 15 held out for selection\\
+OpenBMI (Lee2019) & 54 & 21,600 & extra generator / decoder pre-training\\
+\bottomrule
+\end{tabular}
+\end{fixedtable}
+
+\B{Preprocessing.} 22 channels (the IV-2a montage; missing FCz in OpenBMI interpolated by
+spherical splines), 4--40\,Hz band-pass, 0--4\,s after cue, 128\,Hz. Euclidean alignment (EA) is
+fitted on the calibration trials only. Cho2017 was examined and dropped (edge artefacts from trial
+stacking and amplitudes 6--8$\times$ larger than the other datasets).
+
+\B{Leakage rules} (8 unit tests): calibration = the first $k$ Day-1 trials per class in
+chronological order; Day~2 is test-only; the target subject never enters tuning; external datasets
+only train generators or decoders, never evaluation.
+
+\B{Two test stages.} (i) \emph{Downstream selection test}: 15 PhysioNet subjects held out from all
+pre-training (fixed random split); calibration = first $k$ trials/class, test = the rest; $k\in\{5,10\}$,
+3 seeds. Every generator version is judged here, as recommended in the Milestone~3 feedback.
+(ii) \emph{Primary test}: IV-2a Day~2, $k{=}10$, 5 seeds, run once for the configuration chosen in (i).
+After the primary test, any further Day-2 run is labelled \emph{exploratory}.
+
+% ===========================================================================
+\section{System Design}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{pipeline.png}
+\caption{CalibGen pipeline for one new user. The generator (blue) is pre-trained once on other
+subjects; per user it only receives the $k$ aligned calibration trials as prompts.}
+\label{fig:pipe}
+\end{figure*}
+
+Fig.~\ref{fig:pipe} shows the full pipeline.
+
+\B{Decoder.} EEGNet-8,2, identical for every method.
+
+\B{G0: class-conditional VAE} (1.2M parameters), pre-trained on PhysioNet, personalized by
+fine-tuning on the $k$ trials, posterior sampling.
+
+\B{G1: tokenizer + GPT.}
+\begin{itemize}
+\item \B{Tokenizer t7.} Convolutional VQ-VAE on 0.25-s patches; 8 channel groups $\times$ 4-level
+residual VQ ($K{=}512$ per level) $=$ 512 tokens per trial. Held-out $R^2$ .57; an EEGNet probe
+reads the class from reconstructions at 71.5\% (originals 78.8\%).
+\item \B{GPT.} Decoder-only transformer (small 0.9M, medium 2.9M, large 6.8M parameters). A training
+sequence holds two trials of the same subject: [class, codes of trial 1, class, codes of trial 2].
+The class embedding is added at every position (one class token among 512 codes was ignored).
+\item \B{Personalization by context.} To generate for a new user, the prompt is one of that user's
+real calibration trials of the \emph{same class}; the GPT continues with a new trial of the requested
+class. Optional contrastive guidance $\ell_c + w(\ell_c-\ell_{\bar c})$ and a class-margin
+fine-tune (NLL $+\,0.05\,\mathrm{softplus}(-\mathrm{LLR})$).
+\end{itemize}
+
+\B{Mixing.} 100 synthetic trials per class. With a pre-trained decoder: fine-tune on real +
+synthetic, real trials up-weighted so both carry equal total weight, 20 epochs, lr $10^{-4}$.
+From scratch: 150 epochs, lr $10^{-3}$, same weighting.
+
+% ===========================================================================
+\section{Baselines}
+
+\begin{table}[!t]
+\centering
+\caption{IV-2a Day-2 accuracy (9 subjects $\times$ 5 seeds). Gap = median share of the
+B0$\rightarrow$B3 gap closed. All configurations frozen before Day~2 was opened.}
+\label{tab:main}
+\begin{tabular}{lccccc}
+\toprule
+Method & $k{=}5$ & $k{=}10$ & $k{=}20$ & $\kappa$ ($k{=}10$) & Gap\\
+\midrule
+B0 real only            & .588 & .618 & .679 & .24 & 0\%\\
+B1 classical aug.       & .611 & .646 & .702 & .29 & 11\%\\
+B2z pre-trained, no FT  & \B{.749} & .751 & .748 & .50 & 62\%\\
+B2 pre-trained + FT     & .744 & \B{.768} & \B{.772} & .54 & \B{72\%}\\
+\midrule
+G0 VAE (scratch)        & .537 & .597 & .685 & .19 & $-$5\%\\
+G0+B2 VAE + B2          & .744 & .756 & .762 & .51 & 64\%\\
+G1B2 GPT + B2 (primary) & -- & .756 & -- & .51 & 63\%\\
+G1B0 GPT (scratch)$^*$  & -- & .646 & -- & .29 & --\\
+\midrule
+B3 full calibration     & \multicolumn{3}{c}{.816 (72 trials/class)} & .63 & 100\%\\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $^*$exploratory (run after the primary test).}
+\end{table}
+
+B0 trains EEGNet on the $k$ real trials; B1 adds classical augmentation (time shift, scaling, noise,
+channel dropout); B2 pre-trains EEGNet on 94 PhysioNet subjects (with EA) and fine-tunes on the $k$
+trials; B2z skips fine-tuning; B3 uses all 72 Day-1 trials per class. \B{B2 is far stronger than we
+expected}: with 10 trials per class it closes 72\% of the gap to full calibration and beats B0/B1
+for all 9 subjects (Table~\ref{tab:main}, Fig.~\ref{fig:acc}). B2, not B0, is therefore the bar a
+generator must clear.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.70\columnwidth]{acc_vs_k.png}
+\caption{Day-2 accuracy vs.\ calibration size (mean $\pm$ s.e., 9 subjects).}
+\label{fig:acc}
+\end{figure}
+
+% ===========================================================================
+\section{Evaluation Methodology}
+
+\B{Intermediate (generator-side) metrics}, on held-out subjects: tokenizer $R^2$ and class probe on
+reconstructions; GPT held-out loss (nats/token); \emph{likelihood classification} (is a real trial
+more likely under its true class than the flipped one?); train-on-synthetic/test-on-real (TSTR);
+a within-set check (EEGNet trained and tested inside the synthetic set; far above real levels
+means shortcut cues); C3/C4 lateralization; mu/beta power kept.
+
+\B{Downstream metrics} (what matters): accuracy of the decoder trained with synthetic trials vs.\
+without, per subject averaged over seeds; better/worse counts and two-sided Wilcoxon signed-rank.
+Every experiment after Milestone~3 was pre-registered in our log with its decision rule before
+running; all variants are reported.
+
+% ===========================================================================
+\section{Experiments and Results}
+\label{sec:exp}
+
+\B{Up to Milestone 3} (details in the M3 report): the VAE kept no class information (TSTR $\approx$.50);
+the tokenizer capacity fix raised the class probe from 59\% to 71.5\%; the GPT ignored a single class
+token, which the class-margin loss and the class embedding at every position fixed partially
+(likelihood classification .505$\rightarrow$.595); strong guidance created shortcut cues (within-set
+99\%), weak guidance removed them; the best sample set reached TSTR .571.
+
+\B{Exp 6: downstream test of every generator} (Table~\ref{tab:down}). Following the feedback, all
+generator versions were added to B2 on the 15 held-out subjects. \B{Every generator lowered accuracy
+by 2--3 points}, while classical augmentation under the identical recipe was neutral, so the loss
+comes from the synthetic trials, not the mixing. The intermediate gains (TSTR .51$\rightarrow$.571,
+shortcuts removed) made no downstream difference: all GPT versions lie within 0.6 points.
+
+\B{Primary test (IV-2a Day 2, run once).} The rule selected the every-position GPT with $w{=}0.5$.
+G1B2 .756 vs.\ B2 .768 ($-1.2$ points; 5 subjects better, 4 worse; $p{=}.65$): \B{criterion not
+met}. We had predicted $\approx{-}2$ from Exp~6, so the held-out-subject test anticipated the outcome.
+
+\begin{table}[!t]
+\centering
+\caption{Downstream test on 15 held-out PhysioNet subjects, $k{=}10$ (3 seeds). Diff vs.\ the
+reference decoder; b/w = subjects better/worse; Wilcoxon $p$.}
+\label{tab:down}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Exp & Synthetic source & Acc. & Diff & b/w & $p$\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Pre-trained regime (reference B2 = .772)}}\\
+6 & classical augmentation (control) & .772 & $-$.001 & 5/6 & .96\\
+6 & VAE G0 & .748 & $-$.025 & 6/8 & .20\\
+6 & GPT t7, $w{=}0$ & .750 & $-$.022 & 4/8 & .05\\
+6 & GPT every + margin, $w{=}0.5$ & .750 & $-$.022 & 4/10 & .04\\
+7 & + OpenBMI, small (0.9M) & .746 & $-$.027 & 3/10 & .02\\
+7 & + OpenBMI, medium (2.9M) & .743 & $-$.029 & 3/11 & .02\\
+7 & + OpenBMI, large (6.8M) & .746 & $-$.027 & 2/12 & .02\\
+8 & no margin & .748 & $-$.024 & 2/10 & .02\\
+8 & B2-confidence filtered & .735 & $-$.037 & 1/12 & .005\\
+8 & synthetic weight $\times$0.25 & .748 & $-$.024 & 3/10 & .01\\
+9 & same-class context & .752 & $-$.020 & 5/8 & .05\\
+9 & decoder pre-trained + OpenBMI (B2+) & .745 & $-$.027 & 7/7 & .18\\
+12 & classifier feedback (3 rounds) & .745 & $-$.027 & 3/12 & .03\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Scratch regime (reference B0 = .540)}}\\
+9 & classical augmentation & .598 & $+$.058 & 10/5 & .14\\
+9 & GPT, same-class context & .590 & \B{$+$.050} & 9/5 & .07\\
+12 & classifier feedback (3 rounds) & .584 & $+$.044 & 10/5 & .13\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\B{Exp 7: more subjects and larger models.} Adding OpenBMI (54 subjects) raised the GPT training set
+3.6$\times$ to 15.4M tokens. The small GPT improved clearly on generator metrics (held-out loss
+6.143$\rightarrow$6.045, likelihood classification .578$\rightarrow$.632), yet downstream it was
+$-2.7$ points. Medium and large GPTs (trained on 2$\times$A100 on NYU CloudBurst) were \emph{worse} on
+held-out subjects (loss 6.079 and 6.104; likelihood classification .620 and .550), and downstream they
+were $-2.9$ (medium) and $-2.7$ points (large). The model remains data-limited; scale is not the lever.
+
+\B{Exp 8: is it the recipe?} Removing the margin fine-tune, cutting the synthetic weight 4$\times$,
+or keeping only samples B2 classifies as their intended class did not help; filtering was worst
+($-3.7$), because it keeps exactly the samples B2 already agrees with. B2 assigns only 55--56\% of
+the generated trials to their intended class, against $\sim$77\% for real held-out trials.
+
+\B{Exp 9: same-class context and the scratch regime.} Previously the context trial was a random
+calibration trial of either class; since the GPT copies the context's subject-level features far
+more than it follows the label (context effect .025 vs.\ class effect .001 nats/token), half the
+samples inherited the wrong class. Same-class context reduced the harm on B2 only slightly
+($-2.4\rightarrow-2.0$). A decoder pre-trained on PhysioNet + OpenBMI (B2+) was no better than B2.
+\B{Without pre-training, however, the GPT samples help}: G+B0 $+5.0$ points over B0 (9/5 subjects),
+close to classical augmentation ($+5.8$), passing the pre-registered rule.
+
+\B{Exploratory IV-2a Day 2: G1B0.} The single configuration fixed on PhysioNet gave .646 vs.\ B0 .618
+($+2.9$, 6/3 subjects, $p{=}.36$), equal to B1 (.646, whose augmentation was tuned on IV-2a Day~1)
+and $+4.9$ over the VAE generator (.597, 7/2). Per-subject gains are largest for subjects 9
+($+11.9$), 3 ($+15.5$) and 1 ($+6.1$); losses on 4 ($-8.0$) and 2 ($-4.3$).
+
+\B{Exp 10: a tokenizer that keeps more rhythm power.} t7 keeps only 56\% of mu/beta power. Adding a
+per-channel mu/beta log-power loss restored power to 71--77\% but \emph{lowered} class information
+(probe .715$\rightarrow$.704/.678, lateralization .70$\rightarrow$.62), failing the pre-registered gate.
+The class-relevant part of the signal is the small hemispheric difference, not total band power.
+
+\B{Exp 12: classifier feedback.} To reward class content directly, we generated 4,000 samples per
+round from training subjects, scored them with a CSP+LDA classifier trained on real trials (a
+different model family than the EEGNet decoder; .685 on held-out real trials), and fine-tuned the GPT
+on the top 30\% per class mixed 1:1 with real sequences. Over three rounds the share of samples read
+as their intended class rose from .642 to .692 with no shortcut cues (within-set $\le$.66), but
+downstream on B2 was unchanged ($-2.7$, 3/12; Table~\ref{tab:down}). A 5-point gain in class content
+is far from the $\sim$77\% reliability of real trials, which B2 already has.
+
+\B{Exp 11: confirmation on 86 new subjects.} To test the scratch-regime finding with adequate power,
+we pre-registered one test on Dreyer2023 (87 subjects, 27 channels; 3 of our 22 channels
+interpolated; one subject excluded by the standard amplitude check), a dataset no model had seen.
+At $k{=}10$, \B{G+B0 reached .608 vs.\ B0 .580: +2.8 points, 58 of 86 subjects better, $p{=}.0004$}.
+Classical augmentation gave the same gain (+2.8, 56/30), and the two do not differ ($p{=}.59$). On
+top of B2 (.727), the samples were again slightly harmful ($-0.3$, 34/50). In the secondary
+$k{=}5$ analysis (not pre-registered as a decision), G+B0 still helped (+1.8, 53/32, $p{=}.005$)
+while classical augmentation did not (+0.9, $p{=}.22$); the direct G vs.\ classical difference
+(+0.9, 55/31, $p{=}.02$, uncorrected) hints that generation matters more when real data are scarcest.
+
+\B{Exp 13: very low calibration.} Following that hint, we pre-registered G+B2 vs.\ B2 at $k{=}2$ on
+the same 86 subjects. The sign turned positive for the first time (.710 vs.\ .706, +0.4, 47/38),
+but the test was \B{not met} ($p{=}.21$; $k{=}3$: +0.5, $p{=}.06$); a laptop replicate agreed
+(+0.4, $p{=}.15$). Classical augmentation stopped helping at $k{=}2$ ($-0.4$). Even with two real
+trials per class, the generated samples add under one point to the pre-trained decoder.
+
+\B{Exp 14: subject-adapted generator.} If B2 lacks only person-specific detail, a generator
+fine-tuned on that person should supply it. Before generating, we fine-tuned a copy of the GPT on
+each test subject's own calibration trials (50 steps, chosen on PhysioNet by a pre-registered rule)
+and repeated the pre-registered Dreyer test at $k{=}10$. On B2 the adapted samples were slightly
+but consistently harmful (.720 vs.\ .727, $-0.6$, 25/61; \B{not met}). On B0 they gave the largest
+scratch-regime gain so far (+4.1, 55/30, $p{=}.0002$), edging classical augmentation (+1.1, 50/34,
+$p{=}.02$, secondary, uncorrected).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{intermediate_vs_down.png}
+\caption{Main result. (a) Each point is one GPT generator version (Exp 6--9, 15 held-out PhysioNet
+subjects): generator quality improved from .505 to .632, yet adding its samples to the pre-trained
+decoder always cost 2--3 points (classical augmentation under the same recipe: $-0.1$).
+(b) The same generator helps when the decoder has no pre-training. Labels: points gained and
+subjects better/worse; IV-2a bars are the primary (B2) and exploratory (B0) Day-2 runs.}
+\label{fig:main}
+\end{figure*}
+
+Fig.~\ref{fig:main} summarizes these results.
+
+% ===========================================================================
+\section{Failure Analysis}
+\label{sec:fail}
+
+\begin{itemize}
+\item \B{Synthetic labels are noisy.} B2 reads the intended class in only 55--56\% of generated
+trials. For a decoder that already knows the population pattern, adding 200 weakly labelled trials
+to 20 real ones is label noise, and it costs 2--3 points. A decoder trained from scratch knows
+nothing, so even weak class structure plus realistic subject-specific EEG is useful.
+\item \B{The GPT models the subject, not the class.} The context trial lowers the loss 25$\times$
+more than the class label. Likelihood training rewards reproducing the user's background EEG, which
+dominates the variance; the left/right difference is a small part of it.
+\item \B{Shortcut cues under guidance.} Strong guidance made classes trivially separable inside the
+synthetic set (99\%) with no real-data benefit; the decoder learns generator artefacts.
+\item \B{Tokenizer bottleneck, but not where expected.} Reconstructions train a decoder to .655
+(real .703), so tokens are a ceiling; yet restoring band power (Exp~10) did not restore class
+information.
+\item \B{Too few subjects for the model.} Larger GPTs are worse on unseen subjects even with 15.4M
+tokens; class use is much stronger on training subjects (likelihood classification .87--.91 vs.\
+.58--.60 after margin fine-tuning).
+\item \B{Why B2 is hard to beat.} Pre-training on 94 subjects already gives the decoder the
+population prior that the generator learns from the same data; the generator can only add
+user-specific information, and it carries that information mostly in the class-irrelevant part.
+\item \B{Per subject.} Losses concentrate on subjects where B2 is already confident or where real ERD
+is weak (IV-2a S4 and S9 in the primary test).
+\end{itemize}
+
+% ===========================================================================
+\section{Trade-offs}
+
+\begin{itemize}
+\item \B{Compute.} B2 trains in minutes on a laptop GPU; the tokenizer + GPT pipeline takes hours, and
+generating 200 trials per user takes about a minute (KV-cached sampling). The generator's cost is not
+justified on top of B2.
+\item \B{Guidance.} Stronger guidance increases class separability of samples but creates shortcut
+cues; weak guidance is realistic but weakly labelled. No setting gave both.
+\item \B{Tokens vs.\ fidelity.} More tokens per trial preserve more class information (64$\rightarrow$512
+tokens: probe 59$\rightarrow$71.5\%) but make sequences long and the class token easy to ignore.
+\item \B{Model size vs.\ data.} 0.9M parameters was the best size at 15.4M tokens.
+\item \B{Rigor vs.\ iteration speed.} Opening Day~2 once and pre-registering every experiment limited
+how much we could tune, but makes the reported numbers trustworthy for $n{=}9$.
+\end{itemize}
+
+% ===========================================================================
+\section{Lessons Learned}
+
+\begin{itemize}
+\item \B{Validate downstream early.} Generator metrics improved steadily for two weeks (TSTR, likelihood
+classification, shortcut removal, held-out loss) without any downstream effect.
+\item \B{A strong transfer baseline changes the question.} Once B2 closed 72\% of the gap, the generator
+had to add user-specific class information, a much harder target than ``more data''.
+\item \B{A held-out-subject downstream test is a good predictor.} It predicted the Day-2 result
+($-2.2$ expected, $-1.2$ observed) and the direction in the scratch regime ($+5.0$ vs.\ $+2.9$).
+\item \B{Single-subject smoke tests mislead.} An early $+17$-point gain on one subject became $+2$--3 overall.
+\end{itemize}
+
+% ===========================================================================
+\section{Limitations}
+
+\begin{itemize}
+\item Nine IV-2a test subjects give low power; the scratch-regime IV-2a gain ($p{=}.36$) is not
+significant on its own and was run after the primary test (the Dreyer2023 test supplies the power).
+\item The generator's scratch-regime gain equals, but does not exceed, classical augmentation.
+\item One decoder architecture (EEGNet), binary left/right imagery only.
+\item Results differ by up to $\sim$2 points between GPUs for the same seeds (laptop vs.\ A100), so only
+comparisons within one run are interpreted.
+\item The tokenizer was trained on PhysioNet only; OpenBMI is reconstructed less well ($R^2$ .52).
+\item The held-out PhysioNet subjects are also used for early stopping of the pre-trained decoder.
+\end{itemize}
+
+% ===========================================================================
+\section{Future Directions}
+
+\begin{itemize}
+\item \B{Stronger classifier-in-the-loop generation}: our filter-based feedback (Exp 12) raised class
+content only modestly; rewarding samples by how much they improve a decoder (a bilevel objective) is
+the natural next step.
+\item Combine generated and classical augmentation in the scratch regime (they currently tie).
+\item Generate in a representation the decoder uses (covariance / tangent space) rather than raw EEG.
+\item Use the generator during \emph{pre-training} of the decoder (population augmentation) rather than
+per-user calibration.
+\item A tokenizer loss aimed at the hemispheric difference (e.g.\ C3/C4 lateralization), and
+substantially more subjects before scaling the GPT.
+\end{itemize}
+
+% ===========================================================================
+\section*{Code and Reproducibility}
+\TODO{repository link; README with one command per table; the experiment log with all
+pre-registrations; hardware: GTX 1650 laptop + 2$\times$A100 (NYU CloudBurst) for Exp~7.}
+
+\begin{thebibliography}{9}
+\bibitem{todo} \TODO{references: BCI IV-2a, PhysioNet MMI, Lee2019 OpenBMI, EEGNet, Euclidean alignment, VQ-VAE,
+residual VQ / SoundStream, GPT, classifier-free guidance, TSTR.}
+\end{thebibliography}
+
+\end{document}

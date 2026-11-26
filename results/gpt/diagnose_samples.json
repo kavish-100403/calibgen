@@ -1,0 +1,32 @@
+{
+ "real (training subjects)": {
+  "lda_full": 0.6552748885586924,
+  "lda_c3c4": 0.6567607726597325,
+  "within_eegnet": 0.63
+ },
+ "t7 reconstructions": {
+  "lda_full": 0.4933135215453195,
+  "lda_c3c4": 0.5884101040118871,
+  "within_eegnet": 0.595
+ },
+ "t7 GPT": {
+  "lda_full": 0.5081723625557206,
+  "lda_c3c4": 0.6047548291233283,
+  "within_eegnet": 0.5
+ },
+ "margin w=0": {
+  "lda_full": 0.5066864784546805,
+  "lda_c3c4": 0.563150074294205,
+  "within_eegnet": 0.495
+ },
+ "margin w=1": {
+  "lda_full": 0.5468053491827637,
+  "lda_c3c4": 0.5542347696879644,
+  "within_eegnet": 0.835
+ },
+ "margin w=3": {
+  "lda_full": 0.5690936106983655,
+  "lda_c3c4": 0.5765230312035661,
+  "within_eegnet": 0.99
+ }
+}

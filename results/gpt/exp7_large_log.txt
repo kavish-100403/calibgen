@@ -1,0 +1,30 @@
+/scratch/kr3565/calibgen_venv/lib/python3.12/site-packages/torch/nn/modules/conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1104.)
+  return F.conv2d(
+k=5 subject 86: B2 0.886  openbmi-large w=0 0.867  openbmi-large w=0.5 0.876
+k=5 subject 93: B2 0.790  openbmi-large w=0 0.819  openbmi-large w=0.5 0.819
+k=5 subject 94: B2 0.952  openbmi-large w=0 0.905  openbmi-large w=0.5 0.905
+k=5 subject 96: B2 0.648  openbmi-large w=0 0.648  openbmi-large w=0.5 0.629
+k=5 subject 97: B2 0.657  openbmi-large w=0 0.629  openbmi-large w=0.5 0.629
+k=5 subject 108: B2 0.876  openbmi-large w=0 0.829  openbmi-large w=0.5 0.838
+k=5 subject 109: B2 0.571  openbmi-large w=0 0.476  openbmi-large w=0.5 0.467
+k=10 subject 11: B2 0.653  openbmi-large w=0 0.640  openbmi-large w=0.5 0.653
+k=10 subject 13: B2 0.853  openbmi-large w=0 0.907  openbmi-large w=0.5 0.893
+k=10 subject 15: B2 0.973  openbmi-large w=0 0.947  openbmi-large w=0.5 0.947
+k=10 subject 17: B2 0.707  openbmi-large w=0 0.667  openbmi-large w=0.5 0.667
+k=10 subject 27: B2 0.547  openbmi-large w=0 0.520  openbmi-large w=0.5 0.520
+k=10 subject 34: B2 0.986  openbmi-large w=0 1.000  openbmi-large w=0.5 1.000
+k=10 subject 38: B2 0.653  openbmi-large w=0 0.653  openbmi-large w=0.5 0.640
+k=10 subject 57: B2 0.867  openbmi-large w=0 0.827  openbmi-large w=0.5 0.827
+k=10 subject 86: B2 0.973  openbmi-large w=0 0.933  openbmi-large w=0.5 0.933
+k=10 subject 93: B2 0.760  openbmi-large w=0 0.747  openbmi-large w=0.5 0.760
+k=10 subject 94: B2 0.920  openbmi-large w=0 0.893  openbmi-large w=0.5 0.893
+k=10 subject 96: B2 0.600  openbmi-large w=0 0.573  openbmi-large w=0.5 0.573
+k=10 subject 97: B2 0.720  openbmi-large w=0 0.640  openbmi-large w=0.5 0.653
+k=10 subject 108: B2 0.827  openbmi-large w=0 0.787  openbmi-large w=0.5 0.773
+k=10 subject 109: B2 0.547  openbmi-large w=0 0.453  openbmi-large w=0.5 0.453
+k=5 B2                 0.768 +- 0.152
+k=5 openbmi-large w=0  0.745 +- 0.149  vs B2 -0.023 (2/10 better/worse, p=0.019)
+k=5 openbmi-large w=0.5 0.748 +- 0.154  vs B2 -0.020 (3/12 better/worse, p=0.033)
+k=10 B2                0.772 +- 0.149
+k=10 openbmi-large w=0 0.746 +- 0.163  vs B2 -0.027 (2/12 better/worse, p=0.018)
+k=10 openbmi-large w=0.5 0.746 +- 0.162  vs B2 -0.027 (3/11 better/worse, p=0.014)

@@ -1,0 +1,327 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=footnotesize]{caption}
+
+% IEEEtran stretches vertical space so every column ends flush; that produced large
+% gaps between headings and text. Let columns end naturally instead.
+\raggedbottom
+\setlength{\tabcolsep}{3.2pt}
+\setlist{nosep, leftmargin=*}
+\newcommand{\B}[1]{\textbf{#1}}
+% Non-floating table: stays exactly where it is written (caption + table kept together).
+\newenvironment{fixedtable}{\par\vspace{5pt}\noindent\begin{minipage}{\columnwidth}\centering}%
+{\end{minipage}\par\vspace{4pt}}
+
+\begin{document}
+
+\title{CalibGen: Rapid Calibration of Motor-Imagery\\
+Brain--Computer Interfaces with a\\
+Personalized Generative EEG Model\\[4pt]
+\large Milestone 3: Results, Failures and Iteration}
+
+\author{\IEEEauthorblockN{Divyansh Maurya}
+\IEEEauthorblockA{Net ID: dm6602}
+\and
+\IEEEauthorblockN{Kavish Rajpopat}
+\IEEEauthorblockA{Net ID: kr3565}}
+
+\maketitle
+
+% ===========================================================================
+\section{Response to Milestone 2 Feedback}
+
+\B{Is $\sim$0.3M pre-training tokens enough?} Thank you for raising this; we tested it with
+a scaling study (Sec.~\ref{sec:exp}, Fig.~\ref{fig:gpt}). PhysioNet imagery gives 4,898
+trials = 0.31M tokens, matching the estimate in the feedback, and our results indicate that
+\B{this is not enough}. Every
+transformer size overfits after 7--12 epochs, held-out loss is still falling steeply with
+data, and at 25\% of the data the 0.9M and 2.8M models do not beat a no-learning baseline.
+Adding executed-movement runs (2$\times$ data) helped. With the t7 tokenizer the same
+trials give 4.3M tokens and the GPT no longer overfits, but class use transfers poorly
+across subjects (Table~\ref{tab:gen}), so more \emph{subjects} (OpenBMI, Cho2017) come next.
+
+\B{Prioritizing experiments.} Following this suggestion, we now run one pre-registered
+primary comparison and rank all other work P0--P3 (Table~\ref{tab:plan}); our statistics
+(Sec.~\ref{sec:fail}) confirm this is also needed for power with $n{=}9$ subjects.
+
+% ===========================================================================
+\section{Current System}
+
+All code runs on one GTX~1650 (4\,GB); every component below is implemented and tested.
+\begin{enumerate}
+\item \B{Data:} BCI IV-2a (9 subjects, 2 days, 2,592 left/right trials) for evaluation;
+PhysioNet MI (109 subjects, 4,898 imagery + 4,897 executed trials) for pre-training only.
+22 channels, 4--40\,Hz, 0--4\,s, 128\,Hz. ERD sanity check on Day~1: left-hand imagery
+lowers mu power at C4 in 9/9 IV-2a and 86/109 PhysioNet subjects.
+\item \B{Leakage-safe protocol:} split manifest of trial IDs; 8 unit tests (all pass)
+asserting that Day~2 is test-only, calibration = first $k$ Day-1 trials, the target never
+enters tuning, and Euclidean alignment (EA) is fitted on calibration trials only.
+Hyperparameters are chosen by nested leave-one-subject-out on Day~1; Day~2 is opened once
+per frozen configuration.
+\item \B{Decoder:} EEGNet-8,2, fixed for every method.
+\item \B{Baselines:} B0 real $k$ trials; B1 classical augmentation; B2 EEGNet pre-trained on
+PhysioNet (EA) then fine-tuned; B2z the same without fine-tuning; B3 all 72 Day-1
+trials/class.
+\item \B{G0 generator:} class-conditional conv-VAE (1.2M params), pre-trained on PhysioNet,
+personalized by fine-tuning on the $k$ trials; prior or posterior sampling.
+\item \B{Tokenizer:} VQ-VAE on 0.25-s patches, $K{=}512$. M2 design (t2): 4 channel groups,
+one code per patch (64 tokens/trial). New (t7): 8 channel groups $\times$ 4-level residual
+VQ (512 tokens/trial).
+\item \B{Transformer:} decoder-only GPT (0.13M--2.77M params); same-subject sequences of
+[class token + codes]: 8 trials (t2) or 2 trials (t7); optional class embedding at every
+position and class-margin fine-tuning.
+\item \B{Evaluation:} Day-2 accuracy and $\kappa$, Wilcoxon + Holm; fidelity suite (spectral
+distance, mu/beta power, C3/C4 lateralization, train-on-synthetic/test-on-real (TSTR),
+real-vs-synthetic detector, nearest-neighbour memorization, diversity), computed on
+held-out Day-1 trials only.
+\end{enumerate}
+
+% ===========================================================================
+\section{Baseline and Current Results}
+
+\begin{table}[!t]
+\centering
+\caption{Day-2 accuracy (mean over 9 subjects $\times$ 5 seeds). Gap = share of the
+B0$\rightarrow$B3 gap closed (median over subjects). All configurations were frozen before
+Day~2 was opened.}
+\label{tab:main}
+\begin{tabular}{lccccc}
+\toprule
+Method & $k{=}5$ & $k{=}10$ & $k{=}20$ & $\kappa$ ($k{=}10$) & Gap ($k{=}10$)\\
+\midrule
+B0 real only            & .588 & .618 & .679 & .24 & 0\%\\
+B1 classical aug.       & .611 & .646 & .702 & .29 & 11\%\\
+G0 VAE + EEGNet         & .537 & .597 & .685 & .19 & $-$5\%\\
+B2z pre-trained, no FT  & \B{.749} & .751 & .748 & .50 & 62\%\\
+B2 pre-trained + FT     & .744 & \B{.768} & \B{.772} & .54 & \B{72\%}\\
+G0+B2 VAE + B2          & .744 & .756 & .762 & .51 & 64\%\\
+\midrule
+B3 full calibration     & \multicolumn{3}{c}{.816 (72 trials/class)} & .63 & 100\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.70\columnwidth]{figures/acc_vs_k.png}
+\caption{Day-2 accuracy vs.\ calibration size (mean $\pm$ s.e. over 9 subjects).}
+\label{fig:acc}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.46\textwidth]{figures/gpt_pretraining_t2.png}
+\caption{GPT pre-training on t2 tokens. Left: train (dashed) vs.\ held-out (solid); all sizes
+overfit after 7--12 epochs. Right: best held-out loss keeps falling with data.}
+\label{fig:gpt}
+\end{figure*}
+
+Table~\ref{tab:main} and Fig.~\ref{fig:acc} summarize the outcome evaluation.
+\B{Transfer learning (B2) is far stronger than we expected}: with only 5 trials/class it
+closes $\sim$70\% of the gap to full calibration and beats B0 and B1 for all 9 subjects at
+$k{=}5$ and $10$ (raw $p{=}0.004$, the smallest attainable with $n{=}9$; Holm-adjusted
+$p{=}0.059$ over the full exploratory family, Sec.~\ref{sec:fail}). B2 even beats full
+calibration for subjects 1, 2 and 6. Classical augmentation adds 2--3 points but is not
+significant. Subjects 2 and 5 stay near 50--67\% for every method, matching their weak
+Day-1 ERD.
+
+\subsection{Experiments and Comparisons Completed}
+\label{sec:exp}
+
+\B{G0 iterations.} Mu/beta power kept 8\% (v1, MSE) and 21\% (v2, + log-STFT); v3
+(posterior sampling) reverses lateralization ($d{=}{-}0.33$ vs.\ $+0.96$); TSTR 49.7--51\%
+for all (classical augmentation: 66.4\%).
+
+\B{Tokenizer.} A pre-trained EEGNet probe scores 78.8\% on original held-out PhysioNet
+trials. On reconstructions it scores 49.3\% with t1 (MSE + spectral loss, $R^2{=}{-}0.13$)
+and 59.4\% with t2 (MSE only, $R^2{=}0.16$, lateralization $d$ 0.51 vs.\ 0.80). A capacity
+sweep (Fig.~\ref{fig:tok}; residual-VQ depth 1--8, 4 or 8 channel groups, same training)
+shows class information rising steadily with tokens per trial; t7 (8 groups $\times$ 4
+levels) reaches \B{71.5\%}, $R^2$ 0.57, and keeps 56\% of mu/beta power (t2: 12\%).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures/tokenizer_capacity.png}
+\caption{Tokenizer sweep (15 held-out subjects). Left: probe on reconstructions. Right:
+$R^2$. 64 tokens = t2; 512 with 8 groups = t7.}
+\label{fig:tok}
+\end{figure}
+
+\B{Transformer scaling, t2} (Fig.~\ref{fig:gpt}). Best held-out loss (unigram 6.18) at
+25/50/100\% of subjects: small GPT 6.185/6.166/6.139, medium 6.187/6.159/6.127; with executed
+runs added, 6.116 (small) and 6.111 (medium). Flipping class tokens changes the loss by
+$\le$0.0003 nats.
+
+\B{Transformer on t7 tokens} (Table~\ref{tab:gen}). Each residual level gets its own token
+ids; sequences hold 2 same-subject trials. Class use is tested on held-out subjects by
+(i) \emph{likelihood classification}: is a real trial more likely under its true class token
+than the flipped one? and (ii) \emph{generation}: given one real trial of the subject, sample
+a LEFT/RIGHT trial, decode it, and score it with the EEGNet probe. Plain maximum likelihood
+ignores the class token (it barely changes the likelihood of 512 codes), so we fine-tuned
+with a class-margin term, $\text{NLL}+0.05\,\text{softplus}(-\text{LLR})$, LLR $=$
+NLL(trial$\,|\,$flipped class) $-$ NLL(trial$\,|\,$true class), for a fixed 6 epochs.
+At sampling we then tried contrastive class guidance (pre-specified $w\in\{1,2,3\}$, all
+reported), logits $=\ell_c+w(\ell_c-\ell_{\bar c})$. Guidance makes samples strongly
+class-specific but exaggerated (lateralization up to 4$\times$ real), and \B{TSTR stays at
+chance for every sample set}, whereas tokenizer reconstructions of real trials reach .655.
+
+\begin{fixedtable}
+\captionof{table}{GPT samples on 15 held-out PhysioNet subjects (1,000 trials each; chance
+= .50). $w$ = guidance strength; \emph{every} = class embedding at every position + margin,
+$w{=}0.5$. TSTR references: real trials .703, t7 reconstructions .655.}
+\label{tab:gen}
+\footnotesize
+\setlength{\tabcolsep}{2.1pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & t2 & t7 & +margin & $w{=}1$ & $w{=}3$ & \B{every}\\
+\midrule
+Likelihood class. & .482 & .505 & .542 & .542 & .542 & \B{.595}\\
+Probe on samples & .495 & .516 & .530 & .629 & \B{.794} & .581\\
+Lateralization (real .80) & $-$0.07 & 0.11 & 0.39 & 1.08 & 3.39 & 0.66\\
+Mu/beta power kept & 12\% & 59\% & 59\% & 59\% & 65\% & --\\
+\B{TSTR} & .494 & .509 & .519 & .507 & .508 & \B{.571}\\
+Within-sample EEGNet (real .63) & -- & .500 & .495 & .835 & .990 & \B{.585}\\
+\midrule
+G+B2 on held-out subj.\ (B2 .768) & -- & -- & .750 & .743 & -- & --\\
+\bottomrule
+\end{tabular}
+\end{fixedtable}
+
+\B{Diagnostics and use-case test} (pre-specified). An EEGNet trained and tested \emph{within}
+guided samples reaches 83.5\% ($w{=}1$) and 99\% ($w{=}3$), far above the 63\% of real
+trials: guidance writes an easy, exaggerated cue that a decoder learns instead of the real
+signal. In the actual use case (15 held-out subjects, $k{=}5$, 3 seeds, Day~2 untouched),
+adding 200 samples to B2 lowers accuracy from .768 to .750 ($w{=}0$, 11/15 subjects worse)
+and .743 ($w{=}1$), as the TSTR gate predicted.
+
+\B{Removing the shortcut} (pre-registered, gates: within-set $\le$.70 and TSTR $\ge$.60).
+Weaker guidance ($w{\le}0.75$) restores real within-set levels (.59--.66) and lateralization
+(0.71 at $w{=}0.5$) but TSTR stays .51: the class difference has the right size, not the
+right form. Probe filtering lifts TSTR to .551 but re-creates easy cues (Table~\ref{tab:iter}).
+A class embedding at \emph{every} position (one token is easy to ignore over 512 codes) gives
+likelihood classification .595 and, at $w{=}0.5$, \B{TSTR .571 with no shortcut}: the best
+set so far, still below the gate, so not yet run in G+B2.
+
+% ===========================================================================
+\section{What Worked and What Failed}
+
+\subsection{What Worked}
+\begin{itemize}
+\item The leakage-safe pipeline: nested tuning, frozen configurations, unit tests, manifest.
+\item EA + cross-subject pre-training (B2): the most effective component so far.
+\item Fidelity metrics as a cheap gate: TSTR at chance correctly predicted that G0 would not
+help on Day~2 and that GPT samples would not help on held-out subjects.
+\item Same-subject context lowers GPT loss in every run (precondition for in-context
+personalization); more data (executed runs) helped as the scaling curve predicted.
+\item \B{Tokenizer capacity fix:} residual VQ + finer channel groups raised the class probe
+from 59.4\% to 71.5\% (originals 78.8\%), passing our 70\% gate (Fig.~\ref{fig:tok}).
+\item \B{Realistic GPT samples:} on t7 tokens generated trials keep 59\% of real mu/beta power
+(t2: 12\%; spectral distance 4.07$\rightarrow$1.65) and the GPT no longer overfits.
+\item \B{First class signal in generated EEG:} the class-margin loss gives correct-sign
+lateralization ($d{=}0.39$; the VAE's was reversed) and 54.2\% likelihood classification on
+unseen subjects; with guidance a real-data decoder reads samples at up to 79\%.
+\item \B{First samples that teach a decoder:} class conditioning at every position + weak
+guidance gives TSTR .571 (chance .50) without shortcut cues.
+\end{itemize}
+
+\subsection{What Failed}
+\begin{itemize}
+\item \B{G0 hurts at low $k$}: 53.7\% vs.\ 58.8\% (B0) at $k{=}5$; G0+B2 $\approx$ B2
+(0.0/$-$1.2/$-$1.0 points, n.s.).
+\item \B{All VAE samples lack class information} (TSTR $\approx$ 50\%, detector 100\%).
+\item \B{The M2 tokenizer destroyed most class information} (probe 59\% vs.\ 79\%); now
+fixed (71.5\%), but at 8$\times$ the tokens per trial.
+\item \B{GPT samples fail the TSTR gate} ($\approx$51\% for all but the last, .571;
+Table~\ref{tab:gen}): a decoder
+\emph{trained} on them learns nothing that transfers to real EEG, although reconstructions
+of real trials do (.655); added to B2 they cost 1.8--2.4 points on unseen subjects.
+\end{itemize}
+
+\subsection{Failure Patterns and Likely Causes}
+\label{sec:fail}
+\begin{itemize}
+\item \B{Small class signal.} The left/right effect is small relative to trial-to-trial
+variance, so likelihood-trained generators can ignore the label at almost no cost.
+\item \B{Unpredictable phase.} Pixel-wise losses push generators toward a low-amplitude
+average (VAE v1: 8\% power).
+\item \B{Information bottleneck.} One 9-bit code per patch cannot hold EEG detail
+(Fig.~\ref{fig:tok}).
+\item \B{Too few subjects.} Class use is far stronger on training than on new subjects
+(86\% vs.\ 60\%).
+\item \B{Label noise.} Class-less samples dilute 10 real trials at $k{=}5$ (G0 $<$ B0).
+\item \B{Statistical power.} With $n{=}9$, Holm over many tests pushed even B2 vs.\ B0
+(9/9 better) to $p{=}0.059$, so confirmatory tests must be few.
+\item \B{Shortcut cues.} Guidance makes samples trivially separable (99\% within-set), so
+decoders learn the shortcut, not the physiology.
+\end{itemize}
+
+% ===========================================================================
+\section{Iterations and Improvements}
+
+Each change tested one hypothesis (Table~\ref{tab:iter}).
+
+\begin{table}[!t]
+\centering
+\caption{Changes attempted, the hypothesis behind each, and the measured effect.}
+\label{tab:iter}
+\footnotesize
+\begin{tabular}{@{}L{0.46\columnwidth}L{0.50\columnwidth}@{}}
+\toprule
+Change (hypothesis) & Effect\\
+\midrule
+VAE: log-STFT loss, posterior sampling, personalization & spectrum 3.68$\rightarrow$1.61; class info 0; lateralization reversed\\
+Tokenizer: drop spectral loss & probe 49$\rightarrow$59\%; $R^2$ $-$0.13$\rightarrow$0.16\\
+Tokenizer: 4-level residual VQ + 8 channel groups (too few bits per patch) & probe 59$\rightarrow$\B{71.5\%}; $R^2$ 0.16$\rightarrow$0.57; power 12$\rightarrow$56\%\\
+GPT: 2$\times$ data (executed runs) & loss 6.139$\rightarrow$6.116; overfits later (epoch 7$\rightarrow$10)\\
+GPT on t7 tokens (richer tokens) & no overfitting; sample power 12$\rightarrow$59\%; class still ignored\\
+GPT: class-margin loss (ML ignores one class token) & lik.\ class.\ .505$\rightarrow$.542; lateralization 0.11$\rightarrow$0.39\\
+Sampling: class guidance $w{=}1..3$ (amplify class) & probe .53$\rightarrow$.79; TSTR still .51\\
+Weak guidance $w{\le}0.75$ / probe filtering & shortcut gone, TSTR .51 / TSTR .551, shortcut back (.77)\\
+GPT: class embedding at every position (token ignored) & lik.\ class.\ .542$\rightarrow$.595; TSTR .51$\rightarrow$\B{.571}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Remaining Gaps}
+
+The M2 criterion ``close $\ge$50\% of the gap to B3 at $k{\le}10$'' is \emph{already met by
+B2 without any generator}, so it no longer tests our contribution. \B{Revised primary
+criterion:} generator-augmented B2 significantly beats B2 at $k{=}10$ (one pre-registered
+Wilcoxon test, $\alpha{=}0.05$). Remaining gap: B2 76.8\% vs.\ B3 81.6\% (4.8 points).
+Unmet: no generator passes the TSTR gate yet (best .571 vs.\ .60), and class use
+overfits training subjects (86\% vs.\ 60\%). No copying (memorization ratio 1.00).
+
+% ===========================================================================
+\section{Next Steps: Prioritized Plan}
+\label{sec:plan}
+
+Table~\ref{tab:plan} lists the work to Dec 3 with a go/no-go gate per item. We freeze by
+Nov 26 and open Day~2 once. If no generator passes, we will report a rigorous negative
+result explaining why.
+
+\begin{fixedtable}
+\captionof{table}{Prioritized plan for the final two weeks.}
+\label{tab:plan}
+\footnotesize
+\begin{tabular}{@{}L{0.07\columnwidth}L{0.55\columnwidth}L{0.32\columnwidth}@{}}
+\toprule
+ & Work (owner) & Gate / output\\
+\midrule
+\B{Done} & t7 tokenizer; GPT + margin, guidance, class embedding (KR) & probe 71.5\% \emph{passed}; TSTR .571 (gate .60)\\
+P0 & Larger GPT on NYU HPC, class at every position (KR) & within-set $\le$70\%, TSTR $\ge$60\%\\
+P0 & More subjects: OpenBMI, Cho2017, t7 tokens (DM) & held-out $<$ unigram\\
+P0 & In-context vs.\ LoRA personalization; primary test G+B2 vs.\ B2 at $k{=}10$ (both) & TSTR gate, then one Day-2 test\\
+\bottomrule
+\end{tabular}
+\end{fixedtable}
+
+\end{document}

@@ -1,0 +1,56 @@
+{
+ "args": {
+  "init": "physionet_all+lee2019-t7_small_f1.0_s0_every",
+  "n": 4000,
+  "rounds": 3,
+  "keep": 0.3,
+  "lr": 0.0001,
+  "batch_size": 16,
+  "gen_batch": 200,
+  "csp_trials": 12000,
+  "smoke": false,
+  "fit_filter_only": false
+ },
+ "filter_heldout_acc": 0.6849925705794948,
+ "hist": [
+  {
+   "round": 1,
+   "p_intended_mean": 0.5526535733059778,
+   "frac_correct": 0.64175,
+   "lik_acc_heldout": 0.632,
+   "llr_heldout": 0.6281552910804749,
+   "within_set": 0.565,
+   "kept": 1200,
+   "p_kept_mean": 0.7119808854111415
+  },
+  {
+   "round": 2,
+   "p_intended_mean": 0.5662613390701204,
+   "frac_correct": 0.672,
+   "lik_acc_heldout": 0.622,
+   "llr_heldout": 0.7444614171981812,
+   "within_set": 0.65,
+   "kept": 1200,
+   "p_kept_mean": 0.7271451052966654
+  },
+  {
+   "round": 3,
+   "p_intended_mean": 0.5736323807759834,
+   "frac_correct": 0.69775,
+   "lik_acc_heldout": 0.61,
+   "llr_heldout": 0.7809343338012695,
+   "within_set": 0.655,
+   "kept": 1200,
+   "p_kept_mean": 0.7339947369764996
+  },
+  {
+   "round": "final",
+   "ckpt": "physionet_all+lee2019-t7_small_f1.0_s0_every_fb3",
+   "p_intended_mean": 0.578664513541127,
+   "frac_correct": 0.692,
+   "lik_acc_heldout": 0.608,
+   "llr_heldout": 0.7995048761367798,
+   "within_set": 0.59
+  }
+ ]
+}

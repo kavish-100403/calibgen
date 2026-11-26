@@ -1,0 +1,42 @@
+/scratch/kr3565/calibgen_venv/lib/python3.12/site-packages/torch/nn/modules/conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1104.)
+  return F.conv2d(
+k=5 subject 11: B2 0.610  G(same)+B2 0.619  B0 0.524  Classical+B0 0.495  G(same)+B0 0.590
+k=5 subject 13: B2 0.905  G(same)+B2 0.876  B0 0.467  Classical+B0 0.486  G(same)+B0 0.619
+k=5 subject 15: B2 0.981  G(same)+B2 0.933  B0 0.552  Classical+B0 0.581  G(same)+B0 0.600
+k=5 subject 17: B2 0.571  G(same)+B2 0.581  B0 0.524  Classical+B0 0.486  G(same)+B0 0.543
+k=5 subject 27: B2 0.619  G(same)+B2 0.619  B0 0.505  Classical+B0 0.524  G(same)+B0 0.495
+k=5 subject 34: B2 1.000  G(same)+B2 0.970  B0 0.768  Classical+B0 0.879  G(same)+B0 0.808
+k=5 subject 38: B2 0.648  G(same)+B2 0.610  B0 0.476  Classical+B0 0.438  G(same)+B0 0.429
+k=5 subject 57: B2 0.810  G(same)+B2 0.762  B0 0.448  Classical+B0 0.448  G(same)+B0 0.429
+k=5 subject 86: B2 0.886  G(same)+B2 0.867  B0 0.552  Classical+B0 0.571  G(same)+B0 0.524
+k=5 subject 93: B2 0.790  G(same)+B2 0.829  B0 0.552  Classical+B0 0.590  G(same)+B0 0.657
+k=5 subject 94: B2 0.952  G(same)+B2 0.905  B0 0.552  Classical+B0 0.695  G(same)+B0 0.743
+k=5 subject 96: B2 0.648  G(same)+B2 0.638  B0 0.581  Classical+B0 0.552  G(same)+B0 0.505
+k=5 subject 97: B2 0.657  G(same)+B2 0.629  B0 0.324  Classical+B0 0.495  G(same)+B0 0.505
+k=5 subject 108: B2 0.876  G(same)+B2 0.810  B0 0.467  Classical+B0 0.533  G(same)+B0 0.581
+k=5 subject 109: B2 0.571  G(same)+B2 0.448  B0 0.448  Classical+B0 0.448  G(same)+B0 0.495
+k=10 subject 11: B2 0.653  G(same)+B2 0.640  B0 0.400  Classical+B0 0.613  G(same)+B0 0.480
+k=10 subject 13: B2 0.853  G(same)+B2 0.893  B0 0.587  Classical+B0 0.680  G(same)+B0 0.640
+k=10 subject 15: B2 0.973  G(same)+B2 0.960  B0 0.480  Classical+B0 0.640  G(same)+B0 0.520
+k=10 subject 17: B2 0.707  G(same)+B2 0.667  B0 0.493  Classical+B0 0.507  G(same)+B0 0.440
+k=10 subject 27: B2 0.547  G(same)+B2 0.507  B0 0.587  Classical+B0 0.560  G(same)+B0 0.507
+k=10 subject 34: B2 0.986  G(same)+B2 1.000  B0 0.710  Classical+B0 0.928  G(same)+B0 0.768
+k=10 subject 38: B2 0.653  G(same)+B2 0.640  B0 0.533  Classical+B0 0.533  G(same)+B0 0.453
+k=10 subject 57: B2 0.867  G(same)+B2 0.840  B0 0.427  Classical+B0 0.413  G(same)+B0 0.493
+k=10 subject 86: B2 0.973  G(same)+B2 0.933  B0 0.600  Classical+B0 0.533  G(same)+B0 0.573
+k=10 subject 93: B2 0.760  G(same)+B2 0.787  B0 0.587  Classical+B0 0.640  G(same)+B0 0.693
+k=10 subject 94: B2 0.920  G(same)+B2 0.880  B0 0.600  Classical+B0 0.840  G(same)+B0 0.800
+k=10 subject 96: B2 0.600  G(same)+B2 0.587  B0 0.640  Classical+B0 0.600  G(same)+B0 0.573
+k=10 subject 97: B2 0.720  G(same)+B2 0.640  B0 0.440  Classical+B0 0.480  G(same)+B0 0.533
+k=10 subject 108: B2 0.827  G(same)+B2 0.773  B0 0.533  Classical+B0 0.800  G(same)+B0 0.747
+k=10 subject 109: B2 0.547  G(same)+B2 0.427  B0 0.480  Classical+B0 0.560  G(same)+B0 0.533
+k=5 B2             0.768 +- 0.152
+k=5 G(same)+B2     0.740 +- 0.152  vs B2 -0.029 (4/11 better/worse, p=0.013)
+k=5 B0             0.516 +- 0.092
+k=5 Classical+B0   0.548 +- 0.110  vs B0 +0.032 (9/4 better/worse, p=0.161)
+k=5 G(same)+B0     0.568 +- 0.103  vs B0 +0.052 (10/5 better/worse, p=0.047)
+k=10 B2            0.772 +- 0.149
+k=10 G(same)+B2    0.745 +- 0.168  vs B2 -0.027 (3/12 better/worse, p=0.026)
+k=10 B0            0.540 +- 0.084
+k=10 Classical+B0  0.622 +- 0.136  vs B0 +0.082 (10/4 better/worse, p=0.024)
+k=10 G(same)+B0    0.584 +- 0.114  vs B0 +0.044 (10/5 better/worse, p=0.132)

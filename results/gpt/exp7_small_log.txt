@@ -1,0 +1,38 @@
+D:\kavish_data\NYU_Courses\Sem3\GenAI\GenAI_Final_Project\.venv\Lib\site-packages\torch\nn\modules\conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\aten\src\ATen\native\Convolution.cpp:1105.)
+  return F.conv2d(
+k=5 subject 11: B2 0.610  openbmi-small w=0 0.629  openbmi-small w=0.5 0.619
+k=5 subject 13: B2 0.905  openbmi-small w=0 0.876  openbmi-small w=0.5 0.857
+k=5 subject 15: B2 0.981  openbmi-small w=0 0.952  openbmi-small w=0.5 0.952
+k=5 subject 17: B2 0.571  openbmi-small w=0 0.571  openbmi-small w=0.5 0.571
+k=5 subject 27: B2 0.619  openbmi-small w=0 0.619  openbmi-small w=0.5 0.619
+k=5 subject 34: B2 1.000  openbmi-small w=0 0.970  openbmi-small w=0.5 0.980
+k=5 subject 38: B2 0.648  openbmi-small w=0 0.629  openbmi-small w=0.5 0.610
+k=5 subject 57: B2 0.810  openbmi-small w=0 0.771  openbmi-small w=0.5 0.771
+k=5 subject 86: B2 0.886  openbmi-small w=0 0.867  openbmi-small w=0.5 0.876
+k=5 subject 93: B2 0.790  openbmi-small w=0 0.829  openbmi-small w=0.5 0.838
+k=5 subject 94: B2 0.952  openbmi-small w=0 0.905  openbmi-small w=0.5 0.905
+k=5 subject 96: B2 0.648  openbmi-small w=0 0.638  openbmi-small w=0.5 0.629
+k=5 subject 97: B2 0.657  openbmi-small w=0 0.629  openbmi-small w=0.5 0.638
+k=5 subject 108: B2 0.876  openbmi-small w=0 0.838  openbmi-small w=0.5 0.819
+k=5 subject 109: B2 0.571  openbmi-small w=0 0.476  openbmi-small w=0.5 0.486
+k=10 subject 11: B2 0.653  openbmi-small w=0 0.640  openbmi-small w=0.5 0.627
+k=10 subject 13: B2 0.853  openbmi-small w=0 0.880  openbmi-small w=0.5 0.880
+k=10 subject 15: B2 0.973  openbmi-small w=0 0.947  openbmi-small w=0.5 0.960
+k=10 subject 17: B2 0.707  openbmi-small w=0 0.640  openbmi-small w=0.5 0.627
+k=10 subject 27: B2 0.547  openbmi-small w=0 0.507  openbmi-small w=0.5 0.520
+k=10 subject 34: B2 0.986  openbmi-small w=0 1.000  openbmi-small w=0.5 1.000
+k=10 subject 38: B2 0.653  openbmi-small w=0 0.653  openbmi-small w=0.5 0.640
+k=10 subject 57: B2 0.867  openbmi-small w=0 0.840  openbmi-small w=0.5 0.840
+k=10 subject 86: B2 0.973  openbmi-small w=0 0.920  openbmi-small w=0.5 0.933
+k=10 subject 93: B2 0.760  openbmi-small w=0 0.787  openbmi-small w=0.5 0.760
+k=10 subject 94: B2 0.920  openbmi-small w=0 0.880  openbmi-small w=0.5 0.880
+k=10 subject 96: B2 0.600  openbmi-small w=0 0.587  openbmi-small w=0.5 0.573
+k=10 subject 97: B2 0.720  openbmi-small w=0 0.667  openbmi-small w=0.5 0.667
+k=10 subject 108: B2 0.827  openbmi-small w=0 0.827  openbmi-small w=0.5 0.827
+k=10 subject 109: B2 0.547  openbmi-small w=0 0.413  openbmi-small w=0.5 0.413
+k=5 B2                 0.768 +- 0.152
+k=5 openbmi-small w=0  0.747 +- 0.150  vs B2 -0.022 (2/11 better/worse, p=0.025)
+k=5 openbmi-small w=0.5 0.745 +- 0.151  vs B2 -0.024 (2/11 better/worse, p=0.023)
+k=10 B2                0.772 +- 0.149
+k=10 openbmi-small w=0 0.746 +- 0.167  vs B2 -0.027 (3/10 better/worse, p=0.023)
+k=10 openbmi-small w=0.5 0.743 +- 0.170  vs B2 -0.029 (2/11 better/worse, p=0.008)

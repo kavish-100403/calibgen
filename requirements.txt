@@ -1,0 +1,11 @@
+braindecode==2.0.0
+matplotlib==3.11.2
+mne==1.13.2
+moabb==1.7.2
+numpy==2.5.4
+pandas==3.1.1
+pytest==9.2.0
+scikit-learn==1.9.1
+scipy==1.18.1
+torch==2.14.1+cu126
+tqdm==4.70.1

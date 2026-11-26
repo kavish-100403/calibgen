@@ -1,0 +1,33 @@
+{
+ "args": {
+  "init": "physionet_all+lee2019-t7_small_f1.0_s0_every",
+  "n": 200,
+  "rounds": 1,
+  "keep": 0.3,
+  "lr": 0.0001,
+  "batch_size": 16,
+  "gen_batch": 50,
+  "csp_trials": 3000,
+  "smoke": true
+ },
+ "filter_heldout_acc": 0.6909361069836553,
+ "hist": [
+  {
+   "round": 1,
+   "p_intended_mean": 0.558155433014119,
+   "frac_correct": 0.665,
+   "lik_acc_heldout": 0.632,
+   "llr_heldout": 0.6281535625457764,
+   "kept": 60,
+   "p_kept_mean": 0.7017383682772343
+  },
+  {
+   "round": "final",
+   "ckpt": "physionet_all+lee2019-t7_small_f1.0_s0_every_fb1",
+   "p_intended_mean": 0.5512171876465908,
+   "frac_correct": 0.605,
+   "lik_acc_heldout": 0.62,
+   "llr_heldout": 0.6099958419799805
+  }
+ ]
+}

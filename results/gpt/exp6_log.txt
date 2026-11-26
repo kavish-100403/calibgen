@@ -1,0 +1,48 @@
+D:\kavish_data\NYU_Courses\Sem3\GenAI\GenAI_Final_Project\.venv\Lib\site-packages\torch\nn\modules\conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\aten\src\ATen\native\Convolution.cpp:1105.)
+  return F.conv2d(
+k=5 subject 11: B2 0.610  classical aug 0.590  VAE G0 0.648  t7 GPT w=0 0.619  margin w=0 0.619  margin w=1 0.619  every w=0 0.629  every w=0.5 0.629
+k=5 subject 13: B2 0.905  classical aug 0.905  VAE G0 0.848  t7 GPT w=0 0.867  margin w=0 0.867  margin w=1 0.867  every w=0 0.867  every w=0.5 0.867
+k=5 subject 15: B2 0.981  classical aug 0.981  VAE G0 0.914  t7 GPT w=0 0.943  margin w=0 0.952  margin w=1 0.952  every w=0 0.952  every w=0.5 0.952
+k=5 subject 17: B2 0.571  classical aug 0.571  VAE G0 0.600  t7 GPT w=0 0.590  margin w=0 0.581  margin w=1 0.571  every w=0 0.571  every w=0.5 0.571
+k=5 subject 27: B2 0.619  classical aug 0.629  VAE G0 0.590  t7 GPT w=0 0.629  margin w=0 0.629  margin w=1 0.619  every w=0 0.629  every w=0.5 0.629
+k=5 subject 34: B2 1.000  classical aug 1.000  VAE G0 0.990  t7 GPT w=0 0.970  margin w=0 0.960  margin w=1 0.960  every w=0 0.970  every w=0.5 0.970
+k=5 subject 38: B2 0.648  classical aug 0.705  VAE G0 0.562  t7 GPT w=0 0.638  margin w=0 0.638  margin w=1 0.638  every w=0 0.629  every w=0.5 0.638
+k=5 subject 57: B2 0.810  classical aug 0.771  VAE G0 0.705  t7 GPT w=0 0.771  margin w=0 0.781  margin w=1 0.771  every w=0 0.781  every w=0.5 0.771
+k=5 subject 86: B2 0.886  classical aug 0.876  VAE G0 0.867  t7 GPT w=0 0.867  margin w=0 0.867  margin w=1 0.857  every w=0 0.867  every w=0.5 0.867
+k=5 subject 93: B2 0.790  classical aug 0.810  VAE G0 0.800  t7 GPT w=0 0.819  margin w=0 0.819  margin w=1 0.790  every w=0 0.829  every w=0.5 0.829
+k=5 subject 94: B2 0.952  classical aug 0.943  VAE G0 0.905  t7 GPT w=0 0.905  margin w=0 0.905  margin w=1 0.905  every w=0 0.905  every w=0.5 0.905
+k=5 subject 96: B2 0.648  classical aug 0.638  VAE G0 0.610  t7 GPT w=0 0.629  margin w=0 0.638  margin w=1 0.629  every w=0 0.648  every w=0.5 0.629
+k=5 subject 97: B2 0.657  classical aug 0.667  VAE G0 0.610  t7 GPT w=0 0.638  margin w=0 0.629  margin w=1 0.629  every w=0 0.638  every w=0.5 0.638
+k=5 subject 108: B2 0.876  classical aug 0.848  VAE G0 0.819  t7 GPT w=0 0.838  margin w=0 0.829  margin w=1 0.829  every w=0 0.838  every w=0.5 0.838
+k=5 subject 109: B2 0.571  classical aug 0.571  VAE G0 0.600  t7 GPT w=0 0.486  margin w=0 0.495  margin w=1 0.486  every w=0 0.486  every w=0.5 0.486
+k=10 subject 11: B2 0.653  classical aug 0.600  VAE G0 0.667  t7 GPT w=0 0.653  margin w=0 0.653  margin w=1 0.640  every w=0 0.653  every w=0.5 0.667
+k=10 subject 13: B2 0.853  classical aug 0.840  VAE G0 0.880  t7 GPT w=0 0.893  margin w=0 0.893  margin w=1 0.880  every w=0 0.893  every w=0.5 0.893
+k=10 subject 15: B2 0.973  classical aug 0.960  VAE G0 0.960  t7 GPT w=0 0.947  margin w=0 0.947  margin w=1 0.947  every w=0 0.947  every w=0.5 0.947
+k=10 subject 17: B2 0.707  classical aug 0.707  VAE G0 0.667  t7 GPT w=0 0.653  margin w=0 0.653  margin w=1 0.680  every w=0 0.667  every w=0.5 0.667
+k=10 subject 27: B2 0.547  classical aug 0.560  VAE G0 0.560  t7 GPT w=0 0.547  margin w=0 0.520  margin w=1 0.507  every w=0 0.520  every w=0.5 0.520
+k=10 subject 34: B2 0.986  classical aug 1.000  VAE G0 1.000  t7 GPT w=0 1.000  margin w=0 1.000  margin w=1 1.000  every w=0 1.000  every w=0.5 1.000
+k=10 subject 38: B2 0.653  classical aug 0.653  VAE G0 0.560  t7 GPT w=0 0.667  margin w=0 0.667  margin w=1 0.667  every w=0 0.667  every w=0.5 0.667
+k=10 subject 57: B2 0.867  classical aug 0.853  VAE G0 0.720  t7 GPT w=0 0.840  margin w=0 0.840  margin w=1 0.853  every w=0 0.853  every w=0.5 0.853
+k=10 subject 86: B2 0.973  classical aug 0.960  VAE G0 0.893  t7 GPT w=0 0.920  margin w=0 0.920  margin w=1 0.907  every w=0 0.920  every w=0.5 0.933
+k=10 subject 93: B2 0.760  classical aug 0.760  VAE G0 0.760  t7 GPT w=0 0.747  margin w=0 0.773  margin w=1 0.733  every w=0 0.747  every w=0.5 0.747
+k=10 subject 94: B2 0.920  classical aug 0.947  VAE G0 0.933  t7 GPT w=0 0.880  margin w=0 0.880  margin w=1 0.893  every w=0 0.880  every w=0.5 0.880
+k=10 subject 96: B2 0.600  classical aug 0.600  VAE G0 0.627  t7 GPT w=0 0.613  margin w=0 0.587  margin w=1 0.587  every w=0 0.587  every w=0.5 0.573
+k=10 subject 97: B2 0.720  classical aug 0.680  VAE G0 0.640  t7 GPT w=0 0.653  margin w=0 0.653  margin w=1 0.653  every w=0 0.667  every w=0.5 0.667
+k=10 subject 108: B2 0.827  classical aug 0.867  VAE G0 0.827  t7 GPT w=0 0.827  margin w=0 0.813  margin w=1 0.827  every w=0 0.827  every w=0.5 0.827
+k=10 subject 109: B2 0.547  classical aug 0.587  VAE G0 0.520  t7 GPT w=0 0.413  margin w=0 0.427  margin w=1 0.400  every w=0 0.413  every w=0.5 0.413
+k=5 B2                 0.768 +- 0.152
+k=5 classical aug      0.767 +- 0.148  vs B2 -0.001 (5/6 better/worse, p=0.688)
+k=5 VAE G0             0.738 +- 0.140  vs B2 -0.031 (4/11 better/worse, p=0.020)
+k=5 t7 GPT w=0         0.747 +- 0.145  vs B2 -0.021 (4/11 better/worse, p=0.017)
+k=5 margin w=0         0.747 +- 0.144  vs B2 -0.021 (4/11 better/worse, p=0.018)
+k=5 margin w=1         0.741 +- 0.146  vs B2 -0.027 (1/11 better/worse, p=0.003)
+k=5 every w=0          0.749 +- 0.147  vs B2 -0.019 (3/10 better/worse, p=0.039)
+k=5 every w=0.5        0.748 +- 0.147  vs B2 -0.020 (3/11 better/worse, p=0.028)
+k=10 B2                0.772 +- 0.149
+k=10 classical aug     0.772 +- 0.150  vs B2 -0.001 (5/6 better/worse, p=0.964)
+k=10 VAE G0            0.748 +- 0.153  vs B2 -0.025 (6/8 better/worse, p=0.197)
+k=10 t7 GPT w=0        0.750 +- 0.161  vs B2 -0.022 (4/8 better/worse, p=0.050)
+k=10 margin w=0        0.748 +- 0.163  vs B2 -0.024 (4/10 better/worse, p=0.035)
+k=10 margin w=1        0.745 +- 0.168  vs B2 -0.027 (3/11 better/worse, p=0.014)
+k=10 every w=0         0.749 +- 0.165  vs B2 -0.023 (3/10 better/worse, p=0.039)
+k=10 every w=0.5       0.750 +- 0.166  vs B2 -0.022 (4/10 better/worse, p=0.038)

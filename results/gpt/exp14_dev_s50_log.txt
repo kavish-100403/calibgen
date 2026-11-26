@@ -1,0 +1,27 @@
+/scratch/kr3565/calibgen/scripts/exp9_downstream.py:138: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  return float(loss)
+/scratch/kr3565/calibgen_venv/lib/python3.12/site-packages/torch/nn/modules/conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1104.)
+  return F.conv2d(
+k=10 subject 11: B2 0.653  G(same)+B2 0.653  B0 0.400  Classical+B0 0.613  G(same)+B0 0.547  G(adapt)+B2 0.613  G(adapt)+B0 0.493  adapt-loss 5.26
+k=10 subject 13: B2 0.853  G(same)+B2 0.893  B0 0.587  Classical+B0 0.680  G(same)+B0 0.693  G(adapt)+B2 0.893  G(adapt)+B0 0.493  adapt-loss 5.30
+k=10 subject 15: B2 0.973  G(same)+B2 0.947  B0 0.480  Classical+B0 0.640  G(same)+B0 0.467  G(adapt)+B2 0.960  G(adapt)+B0 0.640  adapt-loss 5.29
+k=10 subject 17: B2 0.707  G(same)+B2 0.667  B0 0.493  Classical+B0 0.507  G(same)+B0 0.520  G(adapt)+B2 0.653  G(adapt)+B0 0.440  adapt-loss 5.30
+k=10 subject 27: B2 0.547  G(same)+B2 0.520  B0 0.587  Classical+B0 0.560  G(same)+B0 0.600  G(adapt)+B2 0.507  G(adapt)+B0 0.573  adapt-loss 5.29
+k=10 subject 34: B2 0.986  G(same)+B2 1.000  B0 0.710  Classical+B0 0.928  G(same)+B0 0.826  G(adapt)+B2 1.000  G(adapt)+B0 0.826  adapt-loss 5.18
+k=10 subject 38: B2 0.653  G(same)+B2 0.667  B0 0.533  Classical+B0 0.533  G(same)+B0 0.480  G(adapt)+B2 0.667  G(adapt)+B0 0.467  adapt-loss 5.37
+k=10 subject 57: B2 0.867  G(same)+B2 0.827  B0 0.427  Classical+B0 0.413  G(same)+B0 0.400  G(adapt)+B2 0.800  G(adapt)+B0 0.533  adapt-loss 5.35
+k=10 subject 86: B2 0.973  G(same)+B2 0.933  B0 0.600  Classical+B0 0.533  G(same)+B0 0.653  G(adapt)+B2 0.973  G(adapt)+B0 0.453  adapt-loss 5.13
+k=10 subject 93: B2 0.760  G(same)+B2 0.747  B0 0.587  Classical+B0 0.640  G(same)+B0 0.627  G(adapt)+B2 0.773  G(adapt)+B0 0.707  adapt-loss 5.25
+k=10 subject 94: B2 0.920  G(same)+B2 0.907  B0 0.587  Classical+B0 0.840  G(same)+B0 0.787  G(adapt)+B2 0.880  G(adapt)+B0 0.880  adapt-loss 5.26
+k=10 subject 96: B2 0.600  G(same)+B2 0.573  B0 0.640  Classical+B0 0.600  G(same)+B0 0.573  G(adapt)+B2 0.600  G(adapt)+B0 0.493  adapt-loss 5.27
+k=10 subject 97: B2 0.720  G(same)+B2 0.640  B0 0.440  Classical+B0 0.480  G(same)+B0 0.467  G(adapt)+B2 0.667  G(adapt)+B0 0.520  adapt-loss 5.38
+k=10 subject 108: B2 0.827  G(same)+B2 0.787  B0 0.533  Classical+B0 0.800  G(same)+B0 0.720  G(adapt)+B2 0.800  G(adapt)+B0 0.707  adapt-loss 5.17
+k=10 subject 109: B2 0.547  G(same)+B2 0.427  B0 0.480  Classical+B0 0.560  G(same)+B0 0.453  G(adapt)+B2 0.467  G(adapt)+B0 0.520  adapt-loss 5.26
+k=10 B2            0.772 +- 0.149
+k=10 G(same)+B2    0.746 +- 0.165  vs B2 -0.027 (3/11 better/worse, p=0.020)
+k=10 B0            0.539 +- 0.083
+k=10 Classical+B0  0.622 +- 0.136  vs B0 +0.083 (10/4 better/worse, p=0.024)
+k=10 G(same)+B0    0.588 +- 0.124  vs B0 +0.049 (10/5 better/worse, p=0.088)
+k=10 G(adapt)+B2   0.750 +- 0.164  vs B2 -0.022 (4/9 better/worse, p=0.039)
+k=10 G(adapt)+B0   0.583 +- 0.133  vs B0 +0.044 (9/6 better/worse, p=0.211)

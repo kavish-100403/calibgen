@@ -1,0 +1,20 @@
+# data never goes to git (IV-2a must stay on this laptop; others are large)
+data/
+*.npz
+*.tar.gz
+# model weights and caches
+results/checkpoints/
+*.pt
+*.pkl
+.venv/
+__pycache__/
+.pytest_cache/
+.claude/
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.bbl
+*.blg
+!results/gpt/burst_*.out

@@ -1,0 +1,27 @@
+DEV steps=50
+k=10 B2            0.772 +- 0.149
+k=10 G(same)+B2    0.746 +- 0.165  vs B2 -0.027 (3/11 better/worse, p=0.020)
+k=10 B0            0.539 +- 0.083
+k=10 Classical+B0  0.622 +- 0.136  vs B0 +0.083 (10/4 better/worse, p=0.024)
+k=10 G(same)+B0    0.588 +- 0.124  vs B0 +0.049 (10/5 better/worse, p=0.088)
+k=10 G(adapt)+B2   0.750 +- 0.164  vs B2 -0.022 (4/9 better/worse, p=0.039)
+k=10 G(adapt)+B0   0.583 +- 0.133  vs B0 +0.044 (9/6 better/worse, p=0.211)
+DEV steps=200
+k=10 B2            0.772 +- 0.149
+k=10 G(same)+B2    0.746 +- 0.165  vs B2 -0.027 (3/11 better/worse, p=0.020)
+k=10 B0            0.542 +- 0.083
+k=10 Classical+B0  0.623 +- 0.136  vs B0 +0.081 (10/4 better/worse, p=0.028)
+k=10 G(same)+B0    0.588 +- 0.124  vs B0 +0.047 (10/5 better/worse, p=0.088)
+k=10 G(adapt)+B2   0.749 +- 0.160  vs B2 -0.023 (3/10 better/worse, p=0.017)
+k=10 G(adapt)+B0   0.604 +- 0.138  vs B0 +0.062 (8/6 better/worse, p=0.064)
+CHOSEN adapt-steps = 50
+CONFIRM (Dreyer2023, k=10, steps=50)
+  return F.conv2d(
+k=10 B2            0.727 +- 0.115
+k=10 G(same)+B2    0.723 +- 0.118  vs B2 -0.004 (28/54 better/worse, p=0.006)
+k=10 B0            0.580 +- 0.105
+k=10 Classical+B0  0.610 +- 0.124  vs B0 +0.030 (56/29 better/worse, p=0.000)
+k=10 G(same)+B0    0.608 +- 0.120  vs B0 +0.029 (57/28 better/worse, p=0.001)
+k=10 G(adapt)+B2   0.720 +- 0.118  vs B2 -0.006 (25/61 better/worse, p=0.000)
+k=10 G(adapt)+B0   0.621 +- 0.129  vs B0 +0.041 (55/30 better/worse, p=0.000)
+all done Thu Nov 26 19:21:08 UTC 2026

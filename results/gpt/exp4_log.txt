@@ -1,0 +1,12 @@
+generated w=0.25 n=1000 seed=1
+generated w=0.5 n=1000 seed=1
+generated w=0.75 n=1000 seed=1
+generated w=0.0 n=2000 seed=2
+D:\kavish_data\NYU_Courses\Sem3\GenAI\GenAI_Final_Project\.venv\Lib\site-packages\torch\nn\modules\conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\aten\src\ATen\native\Convolution.cpp:1105.)
+  return F.conv2d(
+generated w=0.5 n=2000 seed=2
+w=0.25         probe 0.559 lat_d 0.56 TSTR 0.520 [0.542 0.51  0.508] within 0.585 detect 1.00 PASS=False
+w=0.5          probe 0.582 lat_d 0.71 TSTR 0.508 [0.513 0.505 0.507] within 0.660 detect 1.00 PASS=False
+w=0.75         probe 0.608 lat_d 0.86 TSTR 0.506 [0.507 0.505 0.507] within 0.775 detect 1.00 PASS=False
+filter w=0.0   probe 0.983 lat_d 0.63 TSTR 0.551 [0.538 0.522 0.593] within 0.765 detect 1.00 PASS=False
+filter w=0.5   probe 1.000 lat_d 1.00 TSTR 0.544 [0.559 0.562 0.511] within 0.870 detect 1.00 PASS=False

@@ -1,0 +1,14 @@
+final checkpoint: physionet_all+lee2019-t7_small_f1.0_s0_every_fb3
+k=10 subject 108: B2 0.827  G(same)+B2 0.773  B0 0.533  Classical+B0 0.800  G(same)+B0 0.747
+k=10 subject 109: B2 0.547  G(same)+B2 0.427  B0 0.480  Classical+B0 0.560  G(same)+B0 0.533
+k=5 B2             0.768 +- 0.152
+k=5 G(same)+B2     0.740 +- 0.152  vs B2 -0.029 (4/11 better/worse, p=0.013)
+k=5 B0             0.516 +- 0.092
+k=5 Classical+B0   0.548 +- 0.110  vs B0 +0.032 (9/4 better/worse, p=0.161)
+k=5 G(same)+B0     0.568 +- 0.103  vs B0 +0.052 (10/5 better/worse, p=0.047)
+k=10 B2            0.772 +- 0.149
+k=10 G(same)+B2    0.745 +- 0.168  vs B2 -0.027 (3/12 better/worse, p=0.026)
+k=10 B0            0.540 +- 0.084
+k=10 Classical+B0  0.622 +- 0.136  vs B0 +0.082 (10/4 better/worse, p=0.024)
+k=10 G(same)+B0    0.584 +- 0.114  vs B0 +0.044 (10/5 better/worse, p=0.132)
+all done Wed Nov 25 21:46:58 UTC 2026
