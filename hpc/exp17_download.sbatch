@@ -5,7 +5,7 @@
 #  - the four smaller datasets come first (per-subject files; finished subjects are kept)
 #  - Yang2025 is ONE 65.6 GB file: fetched with `wget -c`, which resumes a partial download on resubmit,
 #    into the path MOABB expects (MOABB checks the file's hash before using it)
-# From /scratch/$USER/calibgen:  sbatch hpc/exp17_download.sbatch   (repeat until "all done")
+# From /scratch/$USER/calibgen:  sbatch hpc/exp17_download.sbatch   (it resubmits itself, up to 10 rounds)
 #SBATCH --job-name=calibgen-dl
 #SBATCH --account=cs_gy_9223_int3-2026fa
 #SBATCH --partition=c12m85-a100-1
@@ -16,6 +16,13 @@
 cd "$SLURM_SUBMIT_DIR"
 source hpc/burst_env.sh
 mkdir -p logs data/raw data/processed
+# self-resubmission: queue the next round now (it starts when this one ends, killed or not); max 10 rounds
+if [ -f data/processed/diff_train_plus.npz ]; then echo "already complete"; exit 0; fi
+N=$(cat logs/dl_round 2>/dev/null || echo 0); N=$((N + 1)); echo $N > logs/dl_round
+echo "=== round $N of max 10 (job $SLURM_JOB_ID)"
+if [ "$N" -lt 10 ]; then
+  sbatch --dependency=afterany:$SLURM_JOB_ID hpc/exp17_download.sbatch
+fi
 for D in wang2026 guttmannflury2025 chang2025 forenzo2023; do
   [ -f data/processed/$D.npz ] && { echo "=== $D already done"; continue; }
   echo "=== $D $(date)"
