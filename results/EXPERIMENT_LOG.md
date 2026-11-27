@@ -714,7 +714,7 @@ DEV (15 held-out PhysioNet, k=10), G(diff)+B2 - B2 / G(diff)+B0 - B0:
 | 0.5 | 2 | +0.5 (6/4, p=.235) | +5.6 (12/3, p=.010) |
 | 0.8 | 1 | -0.3 (5/7, p=.580) | +6.2 (10/5, p=.061) |
 | 0.8 | 2 | -0.3 (6/6, p=.692) | +6.8 (9/5, p=.048) |
-Rule -> strength 0.5, guidance 1 (tie with guidance 2 at the shown precision; max() kept the first).
+Rule -> strength 0.5, guidance 1 (exact dev values: +0.54 vs +0.45 for guidance 2; not a tie).
 CONFIRM (Dreyer2023, 86 subjects, k=10):
 | method | acc | vs reference | better/worse | Wilcoxon p |
 | B2 | .727 | | | |
@@ -729,5 +729,9 @@ CONFIRM (Dreyer2023, 86 subjects, k=10):
   but consistent across subjects. Continuous generation (no tokenizer) turns the GPT's -0.4 into +0.2,
   consistent with the tokenizer-ceiling explanation.
 - Scratch regime: equal to the GPT and classical augmentation (+2.7), most consistent (62/23).
-- Secondary per-subject comparisons (diff vs G(same), vs Classical) pending the downloaded JSON.
+- Secondary (from exp15_dreyer.json, per-subject means, Wilcoxon, uncorrected):
+  G(diff)+B2 vs G(same)+B2: +0.65, 62/23, p=.0001 (diffusion clearly better than the GPT on top of B2)
+  G(diff)+B0 vs G(same)+B0: -0.16, 49/37, p=.67 (no difference from scratch)
+  G(diff)+B0 vs Classical+B0: -0.26, 44/40, p=.92 (no difference from scratch)
+  Primary re-computed from the JSON: +0.25, 50/34, p=.0216 (matches burst_44114.out).
 - Experiments are now frozen (as pre-registered).
