@@ -791,3 +791,6 @@ Observation in the Wang2026 download log: per-subject std 100-190 uV after 4-40 
 Rule for every new dataset (Wang2026, GuttmannFlury2025, Chang2025, Forenzo2023, Yang2025): within-subject
 CSP(6)+LDA, 5-fold CV on each subject's own aligned 8-30 Hz trials; a dataset is used for training only if
 its median within-subject accuracy is >= .60. Datasets that fail are dropped and reported.
+- Added before any quality check (2026-11-27): datasets passing the rule contribute at most 400 trials per
+  subject (random, class-balanced), the OpenBMI maximum, so no single dataset dominates the training set
+  (Wang2026 has 770-1,700 trials per subject).
