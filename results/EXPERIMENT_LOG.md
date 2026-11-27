@@ -754,7 +754,7 @@ tried; the v1 model's validation loss was still falling slightly at 60k steps.
   is > +1.0 point with p<.05 -> one final pre-registered experiment (per-user adaptation of the diffusion
   model) by Sunday 2026-11-29; otherwise freeze. Hard stop for experiments: Sunday night either way.
 
-### Exp 16 result (CloudBurst A100, job 44346; transcribed from burst_44346.out, JSON pending download)
+### Exp 16 result (CloudBurst A100, job 44346; numbers verified against exp16_*.json)
 Training diffusion_v2 (26.5M params, 80k steps, 83 min): EMA val loss .6906 (train .6859) vs v1 .7049.
 DEV (15 held-out PhysioNet, k=10, guidance 1), G(diff)+B2 - B2 / G(diff)+B0 - B0:
 | model | strength | vs B2 | vs B0 |
@@ -762,8 +762,9 @@ DEV (15 held-out PhysioNet, k=10, guidance 1), G(diff)+B2 - B2 / G(diff)+B0 - B0
 | v1 | 0.35 | +0.9 (7/2, p=.020) | +6.0 (13/1, p=.002) |
 | v2 | 0.2 | +0.7 (8/3, p=.081) | +4.1 (9/5, p=.041) |
 | v2 | 0.35 | +0.7 (7/3, p=.058) | +4.8 (10/4, p=.014) |
-Rule -> v1, strength 0.35 (v1 settings equal at 5 decimals, 0.00897; the script's max() chose 0.35, so it
-was larger at full precision). The larger model had lower loss but was not better downstream.
+Rule -> v1, strength 0.35. Note: the two v1 settings are an exact tie (0.008966183574879223 vs ...232,
+a floating-point difference); max() picked 0.35 by rounding noise, i.e. effectively at random between
+two equal settings. The larger model had lower loss but was not better downstream.
 CONFIRM (Dreyer2023, 86 subjects, k=10, v1, strength 0.35):
 | method | acc | vs reference | better/worse | Wilcoxon p |
 | B2 | .727 | | | |
@@ -773,7 +774,9 @@ CONFIRM (Dreyer2023, 86 subjects, k=10, v1, strength 0.35):
 | Classical+B0 | .609 | +2.9 vs B0 | 55/30 | <.001 |
 | G(same)+B0 | .608 | +2.8 vs B0 | 56/29 | .001 |
 | G(diff)+B0 | .593 | +1.3 vs B0 | 55/31 | .009 |
-- PRIMARY TEST (G(diff)+B2 vs B2): +0.3 points, 52/30, p=.003 -> MET. Replicates Exp 15 (+0.25, 50/34,
+- Secondary (from the JSON): G(diff)+B2 vs G(same)+B2 +0.67, 61/24, p=.0001; G(diff)+B0 vs Classical+B0
+  -1.6, 32/53, p=.008 (at this low noise, diffusion is worse than classical augmentation from scratch).
+- PRIMARY TEST (G(diff)+B2 vs B2): +0.27 points, 52/30, p=.0032 -> MET. Replicates Exp 15 (+0.25, 50/34,
   p=.022) with lower noise: same size, slightly more consistent.
 - Lower noise keeps samples close to the user's real trial: marginally better for B2, clearly worse for
   the scratch decoder (+1.3 vs +2.7 at strength .5), which needs more varied samples.

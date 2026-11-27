@@ -1,0 +1,30 @@
+step 76000: train 0.6867 val(held-out subj, EMA) 0.6903 (4733s)
+step 80000: train 0.6859 val(held-out subj, EMA) 0.6906 (4982s)
+saved /scratch/kr3565/calibgen/results/checkpoints/diffusion_v2.pt
+DEV model=v1 strength=0.2
+k=10 G(diff)+B2    0.781 +- 0.147  vs B2 +0.009 (8/3 better/worse, p=0.044)
+k=10 G(diff)+B0    0.588 +- 0.120  vs B0 +0.048 (9/4 better/worse, p=0.023)
+DEV model=v1 strength=0.35
+k=10 G(diff)+B2    0.781 +- 0.148  vs B2 +0.009 (7/2 better/worse, p=0.020)
+k=10 G(diff)+B0    0.602 +- 0.123  vs B0 +0.060 (13/1 better/worse, p=0.002)
+DEV model=v2 strength=0.2
+k=10 G(diff)+B2    0.780 +- 0.146  vs B2 +0.007 (8/3 better/worse, p=0.081)
+k=10 G(diff)+B0    0.583 +- 0.120  vs B0 +0.041 (9/5 better/worse, p=0.041)
+DEV model=v2 strength=0.35
+k=10 G(diff)+B2    0.780 +- 0.147  vs B2 +0.007 (7/3 better/worse, p=0.058)
+k=10 G(diff)+B0    0.590 +- 0.126  vs B0 +0.048 (10/4 better/worse, p=0.014)
+('v1', '0.2') 0.00897
+('v1', '0.35') 0.00897
+('v2', '0.2') 0.00719
+('v2', '0.35') 0.00719
+CHOSEN model=v1 strength=0.35
+CONFIRM (Dreyer2023, k=10, model=v1, strength=0.35)
+  return F.conv2d(
+k=10 B2            0.727 +- 0.115
+k=10 G(same)+B2    0.723 +- 0.118  vs B2 -0.004 (28/54 better/worse, p=0.006)
+k=10 B0            0.580 +- 0.105
+k=10 Classical+B0  0.609 +- 0.124  vs B0 +0.029 (55/30 better/worse, p=0.000)
+k=10 G(same)+B0    0.608 +- 0.120  vs B0 +0.028 (56/29 better/worse, p=0.001)
+k=10 G(diff)+B2    0.729 +- 0.116  vs B2 +0.003 (52/30 better/worse, p=0.003)
+k=10 G(diff)+B0    0.593 +- 0.109  vs B0 +0.013 (55/31 better/worse, p=0.009)
+all done Fri Nov 27 04:34:19 UTC 2026
