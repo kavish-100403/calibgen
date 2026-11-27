@@ -705,3 +705,29 @@ A continuous generator avoids that cap and completes the generator comparison (V
   means; success = positive mean difference AND p<.05. Secondary: G(diff)+B0 vs B0, vs Classical+B0, vs G(same).
 - Job hpc/exp15_job.sbatch (CloudBurst). If cancelled, it is resubmitted unchanged (finished steps are skipped).
 - No IV-2a data are used. After Exp 15, experiments are frozen regardless of the result.
+
+### Exp 15 result (CloudBurst A100, job 44114; values transcribed from burst_44114.out)
+Training: 60k steps in 41 min; EMA val loss on held-out PhysioNet subjects 0.7049 (train 0.7032): no overfitting.
+DEV (15 held-out PhysioNet, k=10), G(diff)+B2 - B2 / G(diff)+B0 - B0:
+| strength | guidance | vs B2 | vs B0 |
+| 0.5 | 1 | +0.5 (6/4, p=.108) | +4.5 (11/4, p=.033) |
+| 0.5 | 2 | +0.5 (6/4, p=.235) | +5.6 (12/3, p=.010) |
+| 0.8 | 1 | -0.3 (5/7, p=.580) | +6.2 (10/5, p=.061) |
+| 0.8 | 2 | -0.3 (6/6, p=.692) | +6.8 (9/5, p=.048) |
+Rule -> strength 0.5, guidance 1 (tie with guidance 2 at the shown precision; max() kept the first).
+CONFIRM (Dreyer2023, 86 subjects, k=10):
+| method | acc | vs reference | better/worse | Wilcoxon p |
+| B2 | .727 | | | |
+| G(same)+B2 | .723 | -0.4 vs B2 | 28/54 | .005 |
+| **G(diff)+B2** | **.729** | **+0.2 vs B2** | **50/34** | **.022** |
+| B0 | .580 | | | |
+| Classical+B0 | .609 | +3.0 vs B0 | 57/29 | <.001 |
+| G(same)+B0 | .608 | +2.8 vs B0 | 57/28 | .001 |
+| G(diff)+B0 | .607 | +2.7 vs B0 | 62/23 | <.001 |
+- PRIMARY TEST (G(diff)+B2 vs B2): +0.2 points, 50/34, p=.022 -> MET (positive mean and p<.05).
+- First generator in the project that does not hurt the pre-trained decoder; the effect is small (+0.2 points)
+  but consistent across subjects. Continuous generation (no tokenizer) turns the GPT's -0.4 into +0.2,
+  consistent with the tokenizer-ceiling explanation.
+- Scratch regime: equal to the GPT and classical augmentation (+2.7), most consistent (62/23).
+- Secondary per-subject comparisons (diff vs G(same), vs Classical) pending the downloaded JSON.
+- Experiments are now frozen (as pre-registered).

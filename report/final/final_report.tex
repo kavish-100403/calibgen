@@ -38,8 +38,9 @@ Personalized Generative EEG Model\\[4pt]
 Motor-imagery brain--computer interfaces (BCIs) need a long calibration session for every new user.
 We asked whether a generative model can turn $k{=}5$--$10$ real trials per class into a useful
 personalized training set. We built a leakage-safe evaluation protocol with a single frozen test,
-strong baselines, and two generators: a class-conditional VAE and a tokenized GPT (residual-VQ
-tokenizer + decoder-only transformer conditioned on the class and on one real trial of the user).
+strong baselines, and three generators: a class-conditional VAE, a tokenized GPT (residual-VQ
+tokenizer + decoder-only transformer conditioned on the class and on one real trial of the user), and
+a class-conditional diffusion model on the continuous signal.
 A transfer-learning baseline (EEGNet pre-trained on 94 other subjects) already closes 72\% of the
 calibration gap with 10 trials per class. Our pre-registered primary test, GPT samples added to this
 baseline, was not met on BCI IV-2a Day~2 (.756 vs.\ .768, $p{=}.65$), and neither more data
@@ -47,8 +48,10 @@ baseline, was not met on BCI IV-2a Day~2 (.756 vs.\ .768, $p{=}.65$), and neithe
 subjects. The same generator does help a decoder trained from scratch: +5.0 points on held-out
 PhysioNet subjects, +2.9 on IV-2a, and, in a pre-registered confirmation on 86 new subjects of an
 unseen dataset (Dreyer2023), +2.8 points (58/28 subjects better, $p{=}.0004$), on par with classical
-augmentation. Throughout, generator-side metrics improved while the benefit for the pre-trained
-decoder did not, which is our main lesson.
+augmentation. Removing the tokenizer changed the picture: diffusion samples, seeded from one real trial
+of the user, are the first that do not hurt the pre-trained decoder, giving a small but consistent gain in
+a pre-registered test (+0.2 points, 50/34 subjects better, $p{=}.022$). Throughout, generator-side
+metrics improved while the benefit for the pre-trained decoder did not, which is our main lesson.
 \end{abstract}
 
 % ===========================================================================
@@ -316,6 +319,19 @@ but consistently harmful (.720 vs.\ .727, $-0.6$, 25/61; \B{not met}). On B0 the
 scratch-regime gain so far (+4.1, 55/30, $p{=}.0002$), edging classical augmentation (+1.1, 50/34,
 $p{=}.02$, secondary, uncorrected).
 
+\B{Exp 15: diffusion on the continuous signal.} Reconstructions from the tokenizer cap what any token
+generator can produce (.655 vs.\ .703, Sec.~\ref{sec:fail}). We therefore trained a class-conditional
+diffusion model directly on aligned trials (1-D U-Net, 7.3M parameters, v-prediction, classifier-free
+guidance, 60k steps on the GPT's training population; validation loss on held-out subjects .705 vs.\
+.703 training, no overfitting). For each user, samples start from one of the user's own same-class
+calibration trials, noised half-way and denoised under the class label (SDEdit), the analogue of the
+GPT's same-class context. The noise level (0.5) and guidance (1) were chosen on PhysioNet by a
+pre-registered rule. On the 86 Dreyer subjects at $k{=}10$, \B{G(diff)+B2 reached .729 vs.\ B2 .727:
++0.2 points, 50/34 subjects better, $p{=}.022$; the pre-registered test was met}. In the same run the
+GPT samples cost $-0.4$ (28/54). From scratch, diffusion matched the GPT and classical augmentation
+(+2.7, with the most consistent split, 62/23). The gain on B2 is small in absolute terms; its
+importance is that it reverses the sign seen for every token-based generator.
+
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.92\textwidth]{intermediate_vs_down.png}
@@ -343,9 +359,9 @@ more than the class label. Likelihood training rewards reproducing the user's ba
 dominates the variance; the left/right difference is a small part of it.
 \item \B{Shortcut cues under guidance.} Strong guidance made classes trivially separable inside the
 synthetic set (99\%) with no real-data benefit; the decoder learns generator artefacts.
-\item \B{Tokenizer bottleneck, but not where expected.} Reconstructions train a decoder to .655
-(real .703), so tokens are a ceiling; yet restoring band power (Exp~10) did not restore class
-information.
+\item \B{Tokenizer bottleneck.} Reconstructions train a decoder to .655 (real .703), so tokens are a
+ceiling. Restoring band power inside the tokenizer (Exp~10) did not help, but removing the tokenizer
+altogether did: the diffusion model (Exp~15) is the only generator that did not hurt B2.
 \item \B{Too few subjects for the model.} Larger GPTs are worse on unseen subjects even with 15.4M
 tokens; class use is much stronger on training subjects (likelihood classification .87--.91 vs.\
 .58--.60 after margin fine-tuning).
@@ -392,6 +408,8 @@ had to add user-specific class information, a much harder target than ``more dat
 \item Nine IV-2a test subjects give low power; the scratch-regime IV-2a gain ($p{=}.36$) is not
 significant on its own and was run after the primary test (the Dreyer2023 test supplies the power).
 \item The generator's scratch-regime gain equals, but does not exceed, classical augmentation.
+\item The diffusion gain on B2 (+0.2 points) is statistically reliable but far too small to shorten
+calibration in practice; it was tested on one dataset and one decoder.
 \item One decoder architecture (EEGNet), binary left/right imagery only.
 \item Results differ by up to $\sim$2 points between GPUs for the same seeds (laptop vs.\ A100), so only
 comparisons within one run are interpreted.
@@ -403,6 +421,8 @@ comparisons within one run are interpreted.
 \section{Future Directions}
 
 \begin{itemize}
+\item \B{Scale the diffusion route}: more training subjects, a larger network, and per-user
+adaptation of the diffusion model, now that it no longer harms the pre-trained decoder.
 \item \B{Stronger classifier-in-the-loop generation}: our filter-based feedback (Exp 12) raised class
 content only modestly; rewarding samples by how much they improve a decoder (a bilevel objective) is
 the natural next step.
@@ -416,8 +436,10 @@ substantially more subjects before scaling the GPT.
 
 % ===========================================================================
 \section*{Code and Reproducibility}
-\TODO{repository link; README with one command per table; the experiment log with all
-pre-registrations; hardware: GTX 1650 laptop + 2$\times$A100 (NYU CloudBurst) for Exp~7.}
+Code, HPC job scripts, every pre-registration, and all result files are in the project repository
+(\texttt{github.com/kavish-100403/calibgen}); \texttt{results/EXPERIMENT\_LOG.md} records each
+experiment's plan before it was run and its outcome. Hardware: a laptop GTX 1650 (4\,GB) for data
+preparation, baselines, the IV-2a test and backups, and NYU CloudBurst A100 GPUs for Exp~7 and 11--15.
 
 \begin{thebibliography}{9}
 \bibitem{todo} \TODO{references: BCI IV-2a, PhysioNet MMI, Lee2019 OpenBMI, EEGNet, Euclidean alignment, VQ-VAE,
