@@ -1,10 +1,12 @@
 #!/bin/bash
-# Exp 17 data: download + preprocess 5 extra MOABB left/right imagery datasets (CPU only, public data),
+# Exp 17 data: download + preprocess 5 extra MOABB left/right imagery datasets (public data; the GPU is idle,
+# but the only partition requires one),
 # then build data/processed/diff_train_plus.npz. Failures are logged per dataset/subject and skipped.
 # From /scratch/$USER/calibgen:  tar -xzf exp17_dl.tar.gz && sbatch hpc/exp17_download.sbatch
 #SBATCH --job-name=calibgen-dl
 #SBATCH --account=cs_gy_9223_int3-2026fa
 #SBATCH --partition=c12m85-a100-1
+#SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --time=12:00:00
 #SBATCH --output=burst_%j.out
