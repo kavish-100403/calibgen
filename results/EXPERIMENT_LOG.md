@@ -784,3 +784,10 @@ CONFIRM (Dreyer2023, 86 subjects, k=10, v1, strength 0.35):
 - Exp 17 data download (job 44357): cancelled by the system (SIGTERM) 22 min into the first dataset
   (Yang2025); not resubmitted because the follow-up rule was not reached.
 EXPERIMENTS FROZEN 2026-11-27.
+
+### Exp 17 data quality rule (fixed 2026-11-27, before any new dataset was inspected beyond the download log)
+Observation in the Wang2026 download log: per-subject std 100-190 uV after 4-40 Hz filtering (other datasets
+10-25 uV; Cho2017 was dropped for 136-190 uV); two subjects rejected (732, 1,060 uV).
+Rule for every new dataset (Wang2026, GuttmannFlury2025, Chang2025, Forenzo2023, Yang2025): within-subject
+CSP(6)+LDA, 5-fold CV on each subject's own aligned 8-30 Hz trials; a dataset is used for training only if
+its median within-subject accuracy is >= .60. Datasets that fail are dropped and reported.
