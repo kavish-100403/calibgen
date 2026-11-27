@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 OUT = Path(__file__).resolve().parents[1] / "report" / "final" / "figures"
+RES = Path(__file__).resolve().parents[1] / "results" / "gpt"
 OUT.mkdir(parents=True, exist_ok=True)
 BLUE, ORANGE = "#2a78d6", "#eb6834"
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
@@ -109,7 +110,65 @@ def intermediate_vs_downstream():
     plt.close(fig)
 
 
+def _effects(fname, k, method, ref):
+    """Per-subject mean over seeds -> (mean diff in points, 95% bootstrap CI, better, worse)."""
+    import json
+    import numpy as np
+    d = json.loads((RES / f"{fname}.json").read_text())["per_subject"][str(k)]
+    subj = sorted(d[ref])
+    x = np.array([np.mean(d[method][s]) - np.mean(d[ref][s]) for s in subj]) * 100
+    rng = np.random.default_rng(0)
+    boot = np.array([x[rng.integers(0, len(x), len(x))].mean() for _ in range(5000)])
+    return x.mean(), np.percentile(boot, [2.5, 97.5]), int((x > 0).sum()), int((x < 0).sum())
+
+
+def generators_and_k():
+    """(a) Effect on the pre-trained decoder B2, by generator (Dreyer2023, 86 subjects, k=10).
+    (b) Gain vs calibration size (Dreyer2023, laptop runs Exp 11 and 13, same machine for all k)."""
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 2.6), gridspec_kw=dict(width_ratios=[1, 1.15], wspace=.32))
+    bars = [("GPT", "exp15_dreyer", "G(same)+B2"), ("GPT\nadapted", "exp14_dreyer", "G(adapt)+B2"),
+            ("Diffusion\nnoise .5", "exp15_dreyer", "G(diff)+B2"), ("Diffusion\nnoise .35", "exp16_dreyer", "G(diff)+B2")]
+    for i, (lab, f, m) in enumerate(bars):
+        mu, ci, bt, wo = _effects(f, 10, m, "B2")
+        c = ORANGE if "Diffusion" in lab else BLUE
+        a.bar(i, mu, width=.62, color=c, zorder=2)
+        a.errorbar(i, mu, yerr=[[mu - ci[0]], [ci[1] - mu]], color=INK, lw=.8, capsize=2.5, zorder=3)
+        y = ci[1] + .06 if mu > 0 else ci[0] - .06
+        a.text(i, y, f"{mu:+.2f}".replace("-", MINUS) + f"\n{bt}/{wo}", ha="center",
+               va="bottom" if mu > 0 else "top", fontsize=6.2, color=INK)
+    a.axhline(0, color=INK2, lw=.8)
+    a.set_xticks(range(len(bars)), [l for l, _, _ in bars], fontsize=6.4)
+    a.set_ylim(-1.35, 1.0)
+    a.set_ylabel("change vs B2 (points)")
+    a.grid(axis="y", color=GRID, lw=.6, zorder=0)
+    a.set_title("(a) Added to the pre-trained decoder", fontsize=8, color=INK, loc="left")
+
+    ks = [2, 3, 5, 10]
+    src = {2: "exp13_downstream_laptop", 3: "exp13_downstream_laptop", 5: "exp11_downstream_laptop",
+           10: "exp11_downstream_laptop"}
+    lines = [("GPT + B0 vs B0", "G(same)+B0", "B0", BLUE, "-", "o"),
+             ("Classical + B0 vs B0", "Classical+B0", "B0", INK2, "--", "s"),
+             ("GPT + B2 vs B2", "G(same)+B2", "B2", ORANGE, "-", "D")]
+    for j, (lab, m, ref, c, ls, mk) in enumerate(lines):
+        res = [_effects(src[k], k, m, ref) for k in ks]
+        mu = [r[0] for r in res]
+        xs = [k + (j - 1) * .12 for k in ks]  # small offsets so the intervals do not overlap
+        b.errorbar(xs, mu, yerr=[[r[0] - r[1][0] for r in res], [r[1][1] - r[0] for r in res]], fmt="none",
+                   ecolor=c, elinewidth=.8, capsize=2, alpha=.8)
+        b.plot(xs, mu, ls=ls, marker=mk, ms=4, lw=1.6, color=c, label=lab, markeredgecolor="white", markeredgewidth=.6)
+    b.axhline(0, color=INK2, lw=.8)
+    b.set_xticks(ks)
+    b.set_xlabel("calibration trials per class ($k$)")
+    b.set_ylabel("gain (points), 95% CI")
+    b.grid(axis="y", color=GRID, lw=.6, zorder=0)
+    b.legend(loc="upper left", fontsize=6.3, frameon=False)
+    b.set_title("(b) Gain vs calibration size (GPT generator)", fontsize=8, color=INK, loc="left")
+    fig.savefig(OUT / "generators_and_k.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     pipeline()
     intermediate_vs_downstream()
+    generators_and_k()
     print("saved to", OUT)

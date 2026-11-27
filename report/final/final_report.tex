@@ -340,6 +340,19 @@ downstream; the rule chose the original model at noise 0.35. On Dreyer, G(diff)+
 (.729 vs.\ .727, +0.3, 52/30, $p{=}.003$), replicating Exp 15 with the same small effect. Samples
 closer to the user's own trial helped the scratch decoder less (+1.3 vs.\ +2.7), which needs more varied
 data. A pre-committed rule (continue only above +1.0 point) was not reached, and experiments were frozen.
+Fig.~\ref{fig:gen} summarizes the generators on Dreyer.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{generators_and_k.png}
+\caption{Dreyer2023, 86 new subjects; means with 95\% bootstrap intervals over subjects; labels give
+points and subjects better/worse. (a) Effect of 100 generated trials per class on the pre-trained
+decoder B2 at $k{=}10$: token-based GPT samples (Exp 14--15) cost accuracy, diffusion samples (Exp 15--16)
+give a small, consistent gain. (b) Gain vs.\ calibration size for the GPT generator (Exp 11 and 13, one
+machine): from scratch it helps at every $k$ and leads classical augmentation when data are scarcest; on
+top of B2 it is near zero everywhere.}
+\label{fig:gen}
+\end{figure*}
 
 \begin{figure*}[!t]
 \centering
