@@ -176,8 +176,8 @@ B3 full calibration     & \multicolumn{3}{c}{.816 (72 trials/class)} & .63 & 100
 {\footnotesize $^*$exploratory (run after the primary test).}
 \end{table}
 
-B0 trains EEGNet on the $k$ real trials; B1 adds classical augmentation (time shift, scaling, noise,
-channel dropout)~\cite{lashgari2020}; B2 pre-trains EEGNet on 94 PhysioNet subjects (with EA) and fine-tunes on the $k$
+B0 trains EEGNet on the $k$ real trials; B1 adds classical augmentation (new trials recombined from
+segments of same-class trials, then time-shifted, scaled and given noise)~\cite{lashgari2020}; B2 pre-trains EEGNet on 94 PhysioNet subjects (with EA) and fine-tunes on the $k$
 trials; B2z skips fine-tuning; B3 uses all 72 Day-1 trials per class. \B{B2 is far stronger than we
 expected}: with 10 trials per class it closes 72\% of the gap to full calibration and beats B0/B1
 for all 9 subjects (Table~\ref{tab:main}, Fig.~\ref{fig:acc}). B2, not B0, is therefore the bar a
