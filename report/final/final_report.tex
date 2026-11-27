@@ -59,7 +59,7 @@ metrics improved while the benefit for the pre-trained decoder did not, which is
 
 A motor-imagery BCI decodes imagined left- vs.\ right-hand movement from EEG. Because EEG differs
 strongly between people and sessions, a decoder is normally calibrated on $\sim$72 trials per class
-from the user, a 20--30 minute session before the system can be used. Our goal was to reduce this
+from the user, a 20--30 minute session before the system can be used~\cite{lotte2015,lotte2018}. Our goal was to reduce this
 to $k{=}5$--$10$ trials per class.
 
 \B{Question.} Can a generative model, pre-trained on many other subjects, produce synthetic trials
@@ -89,15 +89,16 @@ with an analysis of why generator quality and downstream utility diverge.
 \toprule
 Dataset & Subj. & Trials & Use\\
 \midrule
-BCI IV-2a & 9 & 2,592 & Day 1: tuning; Day 2: test (opened once)\\
-PhysioNet MMI & 109 & 9,795 & pre-training (94); 15 held out for selection\\
-OpenBMI (Lee2019) & 54 & 21,600 & extra generator / decoder pre-training\\
+BCI IV-2a~\cite{tangermann2012} & 9 & 2,592 & Day 1: tuning; Day 2: test (opened once)\\
+PhysioNet MMI~\cite{goldberger2000,schalk2004} & 109 & 9,795 & pre-training (94); 15 held out for selection\\
+OpenBMI~\cite{lee2019} & 54 & 21,600 & extra generator / decoder pre-training\\
+Dreyer2023~\cite{dreyer2023} & 86 & 20,552 & evaluation only (Exp 11--16)\\
 \bottomrule
 \end{tabular}
 \end{fixedtable}
 
 \B{Preprocessing.} 22 channels (the IV-2a montage; missing FCz in OpenBMI interpolated by
-spherical splines), 4--40\,Hz band-pass, 0--4\,s after cue, 128\,Hz. Euclidean alignment (EA) is
+spherical splines), 4--40\,Hz band-pass, 0--4\,s after cue, 128\,Hz, using MNE~\cite{gramfort2013} and MOABB~\cite{jayaram2018}. Euclidean alignment (EA)~\cite{he2020} is
 fitted on the calibration trials only. Cho2017 was examined and dropped (edge artefacts from trial
 stacking and amplitudes 6--8$\times$ larger than the other datasets).
 
@@ -124,17 +125,17 @@ subjects; per user it only receives the $k$ aligned calibration trials as prompt
 
 Fig.~\ref{fig:pipe} shows the full pipeline.
 
-\B{Decoder.} EEGNet-8,2, identical for every method.
+\B{Decoder.} EEGNet-8,2~\cite{lawhern2018}, identical for every method.
 
-\B{G0: class-conditional VAE} (1.2M parameters), pre-trained on PhysioNet, personalized by
+\B{G0: class-conditional VAE}~\cite{kingma2014} (1.2M parameters), pre-trained on PhysioNet, personalized by
 fine-tuning on the $k$ trials, posterior sampling.
 
 \B{G1: tokenizer + GPT.}
 \begin{itemize}
-\item \B{Tokenizer t7.} Convolutional VQ-VAE on 0.25-s patches; 8 channel groups $\times$ 4-level
-residual VQ ($K{=}512$ per level) $=$ 512 tokens per trial. Held-out $R^2$ .57; an EEGNet probe
+\item \B{Tokenizer t7.} Convolutional VQ-VAE~\cite{vandenoord2017} on 0.25-s patches; 8 channel groups $\times$ 4-level
+residual VQ~\cite{zeghidour2022} ($K{=}512$ per level) $=$ 512 tokens per trial. Held-out $R^2$ .57; an EEGNet probe
 reads the class from reconstructions at 71.5\% (originals 78.8\%).
-\item \B{GPT.} Decoder-only transformer (small 0.9M, medium 2.9M, large 6.8M parameters). A training
+\item \B{GPT.} Decoder-only transformer~\cite{radford2019} (small 0.9M, medium 2.9M, large 6.8M parameters). A training
 sequence holds two trials of the same subject: [class, codes of trial 1, class, codes of trial 2].
 The class embedding is added at every position (one class token among 512 codes was ignored).
 \item \B{Personalization by context.} To generate for a new user, the prompt is one of that user's
@@ -176,7 +177,7 @@ B3 full calibration     & \multicolumn{3}{c}{.816 (72 trials/class)} & .63 & 100
 \end{table}
 
 B0 trains EEGNet on the $k$ real trials; B1 adds classical augmentation (time shift, scaling, noise,
-channel dropout); B2 pre-trains EEGNet on 94 PhysioNet subjects (with EA) and fine-tunes on the $k$
+channel dropout)~\cite{lashgari2020}; B2 pre-trains EEGNet on 94 PhysioNet subjects (with EA) and fine-tunes on the $k$
 trials; B2z skips fine-tuning; B3 uses all 72 Day-1 trials per class. \B{B2 is far stronger than we
 expected}: with 10 trials per class it closes 72\% of the gap to full calibration and beats B0/B1
 for all 9 subjects (Table~\ref{tab:main}, Fig.~\ref{fig:acc}). B2, not B0, is therefore the bar a
@@ -194,12 +195,12 @@ generator must clear.
 
 \B{Intermediate (generator-side) metrics}, on held-out subjects: tokenizer $R^2$ and class probe on
 reconstructions; GPT held-out loss (nats/token); \emph{likelihood classification} (is a real trial
-more likely under its true class than the flipped one?); train-on-synthetic/test-on-real (TSTR);
+more likely under its true class than the flipped one?); train-on-synthetic/test-on-real (TSTR)~\cite{esteban2017,ravuri2019};
 a within-set check (EEGNet trained and tested inside the synthetic set; far above real levels
-means shortcut cues); C3/C4 lateralization; mu/beta power kept.
+means shortcut cues); C3/C4 lateralization and mu/beta power, the signature of motor imagery~\cite{pfurtscheller1999}.
 
 \B{Downstream metrics} (what matters): accuracy of the decoder trained with synthetic trials vs.\
-without, per subject averaged over seeds; better/worse counts and two-sided Wilcoxon signed-rank.
+without, per subject averaged over seeds; better/worse counts and two-sided Wilcoxon signed-rank~\cite{wilcoxon1945}.
 Every experiment after Milestone~3 was pre-registered in our log with its decision rule before
 running; all variants are reported.
 
@@ -288,7 +289,7 @@ per-channel mu/beta log-power loss restored power to 71--77\% but \emph{lowered}
 The class-relevant part of the signal is the small hemispheric difference, not total band power.
 
 \B{Exp 12: classifier feedback.} To reward class content directly, we generated 4,000 samples per
-round from training subjects, scored them with a CSP+LDA classifier trained on real trials (a
+round from training subjects, scored them with a CSP~\cite{ramoser2000}+LDA classifier trained on real trials (a
 different model family than the EEGNet decoder; .685 on held-out real trials), and fine-tuned the GPT
 on the top 30\% per class mixed 1:1 with real sequences. Over three rounds the share of samples read
 as their intended class rose from .642 to .692 with no shortcut cues (within-set $\le$.66), but
@@ -321,10 +322,10 @@ $p{=}.02$, secondary, uncorrected).
 
 \B{Exp 15: diffusion on the continuous signal.} Reconstructions from the tokenizer cap what any token
 generator can produce (.655 vs.\ .703, Sec.~\ref{sec:fail}). We therefore trained a class-conditional
-diffusion model directly on aligned trials (1-D U-Net, 7.3M parameters, v-prediction, classifier-free
-guidance, 60k steps on the GPT's training population; validation loss on held-out subjects .705 vs.\
+diffusion model~\cite{ho2020} directly on aligned trials (1-D U-Net, 7.3M parameters, cosine schedule~\cite{nichol2021}, v-prediction~\cite{salimans2022}, classifier-free
+guidance~\cite{ho2022}, 60k steps on the GPT's training population; validation loss on held-out subjects .705 vs.\
 .703 training, no overfitting). For each user, samples start from one of the user's own same-class
-calibration trials, noised half-way and denoised under the class label (SDEdit), the analogue of the
+calibration trials, noised half-way and denoised under the class label (SDEdit~\cite{meng2022}, DDIM sampling~\cite{song2021}), the analogue of the
 GPT's same-class context. The noise level (0.5) and guidance (1) were chosen on PhysioNet by a
 pre-registered rule. On the 86 Dreyer subjects at $k{=}10$, \B{G(diff)+B2 reached .729 vs.\ B2 .727:
 +0.2 points, 50/34 subjects better, $p{=}.022$; the pre-registered test was met}. In the same run the
@@ -441,9 +442,35 @@ Code, HPC job scripts, every pre-registration, and all result files are in the p
 experiment's plan before it was run and its outcome. Hardware: a laptop GTX 1650 (4\,GB) for data
 preparation, baselines, the IV-2a test and backups, and NYU CloudBurst A100 GPUs for Exp~7 and 11--15.
 
-\begin{thebibliography}{9}
-\bibitem{todo} \TODO{references: BCI IV-2a, PhysioNet MMI, Lee2019 OpenBMI, EEGNet, Euclidean alignment, VQ-VAE,
-residual VQ / SoundStream, GPT, classifier-free guidance, TSTR.}
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{lotte2015} F.~Lotte, ``Signal processing approaches to minimize or suppress calibration time in oscillatory activity-based brain--computer interfaces,'' \emph{Proc. IEEE}, vol.~103, no.~6, pp.~871--890, 2015.
+\bibitem{lotte2018} F.~Lotte \emph{et al.}, ``A review of classification algorithms for EEG-based brain--computer interfaces: a 10 year update,'' \emph{J. Neural Eng.}, vol.~15, no.~3, 031005, 2018.
+\bibitem{tangermann2012} M.~Tangermann \emph{et al.}, ``Review of the BCI Competition IV,'' \emph{Front. Neurosci.}, vol.~6, 55, 2012.
+\bibitem{goldberger2000} A.~L. Goldberger \emph{et al.}, ``PhysioBank, PhysioToolkit, and PhysioNet,'' \emph{Circulation}, vol.~101, no.~23, pp.~e215--e220, 2000.
+\bibitem{schalk2004} G.~Schalk, D.~J. McFarland, T.~Hinterberger, N.~Birbaumer, and J.~R. Wolpaw, ``BCI2000: a general-purpose brain--computer interface (BCI) system,'' \emph{IEEE Trans. Biomed. Eng.}, vol.~51, no.~6, pp.~1034--1043, 2004.
+\bibitem{lee2019} M.-H. Lee \emph{et al.}, ``EEG dataset and OpenBMI toolbox for three BCI paradigms: an investigation into BCI illiteracy,'' \emph{GigaScience}, vol.~8, no.~5, giz002, 2019.
+\bibitem{dreyer2023} P.~Dreyer, A.~Roc, L.~Pillette, S.~Rimbert, and F.~Lotte, ``A large EEG database with users' profile information for motor imagery brain--computer interface research,'' \emph{Sci. Data}, vol.~10, 580, 2023.
+\bibitem{gramfort2013} A.~Gramfort \emph{et al.}, ``MEG and EEG data analysis with MNE-Python,'' \emph{Front. Neurosci.}, vol.~7, 267, 2013.
+\bibitem{jayaram2018} V.~Jayaram and A.~Barachant, ``MOABB: trustworthy algorithm benchmarking for BCIs,'' \emph{J. Neural Eng.}, vol.~15, no.~6, 066011, 2018.
+\bibitem{he2020} H.~He and D.~Wu, ``Transfer learning for brain--computer interfaces: a Euclidean space data alignment approach,'' \emph{IEEE Trans. Biomed. Eng.}, vol.~67, no.~2, pp.~399--410, 2020.
+\bibitem{lawhern2018} V.~J. Lawhern \emph{et al.}, ``EEGNet: a compact convolutional neural network for EEG-based brain--computer interfaces,'' \emph{J. Neural Eng.}, vol.~15, no.~5, 056013, 2018.
+\bibitem{kingma2014} D.~P. Kingma and M.~Welling, ``Auto-encoding variational Bayes,'' in \emph{Proc. ICLR}, 2014.
+\bibitem{vandenoord2017} A.~van den Oord, O.~Vinyals, and K.~Kavukcuoglu, ``Neural discrete representation learning,'' in \emph{Proc. NeurIPS}, 2017.
+\bibitem{zeghidour2022} N.~Zeghidour, A.~Luebs, A.~Omran, J.~Skoglund, and M.~Tagliasacchi, ``SoundStream: an end-to-end neural audio codec,'' \emph{IEEE/ACM Trans. Audio, Speech, Lang. Process.}, vol.~30, pp.~495--507, 2022.
+\bibitem{radford2019} A.~Radford, J.~Wu, R.~Child, D.~Luan, D.~Amodei, and I.~Sutskever, ``Language models are unsupervised multitask learners,'' OpenAI technical report, 2019.
+\bibitem{ho2020} J.~Ho, A.~Jain, and P.~Abbeel, ``Denoising diffusion probabilistic models,'' in \emph{Proc. NeurIPS}, 2020.
+\bibitem{nichol2021} A.~Q. Nichol and P.~Dhariwal, ``Improved denoising diffusion probabilistic models,'' in \emph{Proc. ICML}, 2021.
+\bibitem{salimans2022} T.~Salimans and J.~Ho, ``Progressive distillation for fast sampling of diffusion models,'' in \emph{Proc. ICLR}, 2022.
+\bibitem{song2021} J.~Song, C.~Meng, and S.~Ermon, ``Denoising diffusion implicit models,'' in \emph{Proc. ICLR}, 2021.
+\bibitem{meng2022} C.~Meng \emph{et al.}, ``SDEdit: guided image synthesis and editing with stochastic differential equations,'' in \emph{Proc. ICLR}, 2022.
+\bibitem{ho2022} J.~Ho and T.~Salimans, ``Classifier-free diffusion guidance,'' arXiv:2207.12598, 2022.
+\bibitem{lashgari2020} E.~Lashgari, D.~Liang, and U.~Maoz, ``Data augmentation for deep-learning-based electroencephalography,'' \emph{J. Neurosci. Methods}, vol.~346, 108885, 2020.
+\bibitem{esteban2017} C.~Esteban, S.~L. Hyland, and G.~R\"atsch, ``Real-valued (medical) time series generation with recurrent conditional GANs,'' arXiv:1706.02633, 2017.
+\bibitem{ravuri2019} S.~Ravuri and O.~Vinyals, ``Classification accuracy score for conditional generative models,'' in \emph{Proc. NeurIPS}, 2019.
+\bibitem{pfurtscheller1999} G.~Pfurtscheller and F.~H. Lopes da Silva, ``Event-related EEG/MEG synchronization and desynchronization: basic principles,'' \emph{Clin. Neurophysiol.}, vol.~110, no.~11, pp.~1842--1857, 1999.
+\bibitem{ramoser2000} H.~Ramoser, J.~M\"uller-Gerking, and G.~Pfurtscheller, ``Optimal spatial filtering of single trial EEG during imagined hand movement,'' \emph{IEEE Trans. Rehabil. Eng.}, vol.~8, no.~4, pp.~441--446, 2000.
+\bibitem{wilcoxon1945} F.~Wilcoxon, ``Individual comparisons by ranking methods,'' \emph{Biometrics Bull.}, vol.~1, no.~6, pp.~80--83, 1945.
 \end{thebibliography}
 
 \end{document}

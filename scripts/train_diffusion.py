@@ -50,12 +50,13 @@ if __name__ == "__main__":
     ap.add_argument("--base", type=int, default=64)
     ap.add_argument("--name", default="diffusion_v1")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--data", default="diff_train", help="training file in data/processed (without .npz)")
     a = ap.parse_args()
     if a.prep:
         prep()
         sys.exit(0)
     set_seed(0)
-    f = np.load(DATA)
+    f = np.load(PROC_DIR / f"{a.data}.npz")
     X = torch.as_tensor(f["X"].astype(np.float32)).clamp(-10, 10)  # aligned data: unit scale; clip rare spikes
     y = torch.as_tensor(f["y"]).long()
     Xv, yv = torch.as_tensor(f["Xv"][:1000].astype(np.float32)).clamp(-10, 10), torch.as_tensor(f["yv"][:1000]).long()

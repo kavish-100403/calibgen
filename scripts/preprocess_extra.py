@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import mne  # noqa: E402
 import numpy as np  # noqa: E402
+import moabb.datasets as MD  # noqa: E402
 from moabb.datasets import Cho2017, Dreyer2023, Lee2019_MI  # noqa: E402
 from moabb.paradigms import LeftRightImagery  # noqa: E402
 from moabb.utils import set_download_dir  # noqa: E402
@@ -27,13 +28,21 @@ from moabb.utils import set_download_dir  # noqa: E402
 from calibgen.config import CHANNELS, CLASSES, H_FREQ, L_FREQ, N_TIMES, PROC_DIR, RAW_DIR, SFREQ, TMAX, TMIN  # noqa: E402
 
 DS = {"cho2017": (Cho2017, 1000), "lee2019": (lambda: Lee2019_MI(train_run=True, test_run=True), 2000),
-      "dreyer2023": (Dreyer2023, 3000)}  # Dreyer2023: EVALUATION only (Exp 11), never used for training
+      "dreyer2023": (Dreyer2023, 3000),  # Dreyer2023: EVALUATION only (Exp 11), never used for training
+      # extra generator pre-training data (2026-11-26; healthy users, imagined left/right hand, no licence prompt)
+      # looked up lazily: older MOABB versions lack some of these classes
+      "yang2025": ("Yang2025", 4000), "wang2026": ("Wang2026", 5000),
+      "guttmannflury2025": ("GuttmannFlury2025_MI", 6000), "chang2025": ("Chang2025", 7000),
+      "forenzo2023": ("Forenzo2023", 8000)}
+MAX_INTERP = 6  # more missing channels than this -> subject rejected (interpolation would invent too much)
 
 
 def subject_arrays(ds, s, offset):
     par = LeftRightImagery(fmin=L_FREQ, fmax=H_FREQ, tmin=TMIN, tmax=TMAX, resample=SFREQ)
     epochs, labels, meta = par.get_data(ds, subjects=[s], return_epochs=True)
     missing = [c for c in CHANNELS if c not in epochs.ch_names]
+    if len(missing) > MAX_INTERP:
+        raise ValueError(f"{len(missing)} of the 22 channels missing: {missing}")
     if missing:
         info = mne.create_info(missing, epochs.info["sfreq"], "eeg")
         zeros = mne.EpochsArray(np.zeros((len(epochs), len(missing), len(epochs.times))), info,
@@ -62,6 +71,8 @@ if __name__ == "__main__":
     mne.set_log_level("ERROR")
     set_download_dir(str(RAW_DIR))
     cls, offset = DS[a.dataset]
+    if isinstance(cls, str):
+        cls = getattr(MD, cls)  # AttributeError here = MOABB too old for this dataset
     ds = cls()
     part_dir = PROC_DIR / f"_{a.dataset}_parts"
     part_dir.mkdir(parents=True, exist_ok=True)
