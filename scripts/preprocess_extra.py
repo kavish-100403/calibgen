@@ -37,12 +37,16 @@ DS = {"cho2017": (Cho2017, 1000), "lee2019": (lambda: Lee2019_MI(train_run=True,
 MAX_INTERP = 6  # more missing channels than this -> subject rejected (interpolation would invent too much)
 
 
+class Rejected(Exception):
+    """The subject's data fail a fixed check (channels, amplitude); not retried on later runs."""
+
+
 def subject_arrays(ds, s, offset):
     par = LeftRightImagery(fmin=L_FREQ, fmax=H_FREQ, tmin=TMIN, tmax=TMAX, resample=SFREQ)
     epochs, labels, meta = par.get_data(ds, subjects=[s], return_epochs=True)
     missing = [c for c in CHANNELS if c not in epochs.ch_names]
     if len(missing) > MAX_INTERP:
-        raise ValueError(f"{len(missing)} of the 22 channels missing: {missing}")
+        raise Rejected(f"{len(missing)} of the 22 channels missing: {missing}")
     if missing:
         info = mne.create_info(missing, epochs.info["sfreq"], "eeg")
         zeros = mne.EpochsArray(np.zeros((len(epochs), len(missing), len(epochs.times))), info,
@@ -53,7 +57,8 @@ def subject_arrays(ds, s, offset):
         epochs.interpolate_bads(reset_bads=True, verbose=False)
     X = epochs.get_data(picks=CHANNELS, units="uV").astype(np.float32)[:, :, :N_TIMES]
     assert X.shape[1:] == (len(CHANNELS), N_TIMES), X.shape
-    assert 0.5 < X.std() < 200, f"implausible amplitude {X.std():.3g} uV"
+    if not 0.5 < X.std() < 200:
+        raise Rejected(f"implausible amplitude {X.std():.3g} uV")
     y = np.array([CLASSES.index(lab) for lab in labels], dtype=np.int64)
     sess = meta["session"].astype(str).to_numpy()
     order = np.zeros(len(y), dtype=np.int64)
@@ -78,11 +83,16 @@ if __name__ == "__main__":
     part_dir.mkdir(parents=True, exist_ok=True)
     for s in ds.subject_list:
         f = part_dir / f"s{s:03d}.npz"
-        if f.exists():
+        bad = part_dir / f"s{s:03d}.rejected"
+        if f.exists() or bad.exists():
             continue
         try:
             arr = subject_arrays(ds, s, offset)
-        except Exception as e:  # report and continue; listed in the summary below
+        except Rejected as e:  # data check failed (channels/amplitude): never retry
+            print(f"subject {s} REJECTED: {type(e).__name__}: {e}", flush=True)
+            bad.write_text(f"{type(e).__name__}: {e}\n")
+            continue
+        except Exception as e:  # e.g. a broken download: report, retried on the next run
             print(f"subject {s} FAILED: {type(e).__name__}: {e}", flush=True)
             continue
         np.savez_compressed(f, **arr)
