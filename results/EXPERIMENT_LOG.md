@@ -735,3 +735,18 @@ CONFIRM (Dreyer2023, 86 subjects, k=10):
   G(diff)+B0 vs Classical+B0: -0.26, 44/40, p=.92 (no difference from scratch)
   Primary re-computed from the JSON: +0.25, 50/34, p=.0216 (matches burst_44114.out).
 - Experiments are now frozen (as pre-registered).
+
+## Exp 16 = diffusion follow-up (pre-registered 2026-11-26, AFTER seeing Exp 15; added after the planned freeze)
+Disclosure: Exp 15 was pre-registered as the last experiment. Exp 16 was added after its result, at the
+team's request, because the dev data pointed to a direction never tested. Exp 15 stays the primary
+pre-registered diffusion result; Exp 16 is reported as a follow-up, whatever its outcome.
+Motivation: on dev, lower SDEdit noise helped B2 (strength .5: +0.5; .8: -0.3), and values < .5 were never
+tried; the v1 model's validation loss was still falling slightly at 60k steps.
+- Models: diffusion_v1 (Exp 15, 7.3M params, unchanged) and diffusion_v2 (same code, base width 128,
+  26.5M params, 80k steps, batch 128, lr 2e-4, same training data).
+- DEV (15 held-out PhysioNet, k=10, seeds 0-2, guidance 1): {v1, v2} x strength {0.2, 0.35}; rule fixed
+  now: choose the setting with the largest mean G(diff)+B2 - B2. Dreyer runs whatever the dev result.
+- PRIMARY TEST (one test): Dreyer2023, 86 subjects, k=10, G(diff)+B2 vs B2, two-sided Wilcoxon on
+  per-subject means; success = positive mean difference AND p<.05. Also reported (secondary): vs the
+  Exp 15 setting (v1, strength .5) via G(diff)+B2 - B2 in each run, and the scratch regime.
+- Job hpc/exp16_job.sbatch (CloudBurst). No IV-2a data. After Exp 16, experiments are frozen.
