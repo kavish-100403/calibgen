@@ -750,3 +750,6 @@ tried; the v1 model's validation loss was still falling slightly at 60k steps.
   per-subject means; success = positive mean difference AND p<.05. Also reported (secondary): vs the
   Exp 15 setting (v1, strength .5) via G(diff)+B2 - B2 in each run, and the scratch regime.
 - Job hpc/exp16_job.sbatch (CloudBurst). No IV-2a data. After Exp 16, experiments are frozen.
+- Decision rule for what follows Exp 16 (fixed 2026-11-26, before its result): if G(diff)+B2 - B2 on Dreyer
+  is > +1.0 point with p<.05 -> one final pre-registered experiment (per-user adaptation of the diffusion
+  model) by Sunday 2026-11-29; otherwise freeze. Hard stop for experiments: Sunday night either way.
