@@ -50,7 +50,7 @@ PhysioNet subjects, +2.9 on IV-2a, and, in a pre-registered confirmation on 86 n
 unseen dataset (Dreyer2023), +2.8 points (58/28 subjects better, $p{=}.0004$), on par with classical
 augmentation. Removing the tokenizer changed the picture: diffusion samples, seeded from one real trial
 of the user, are the first that do not hurt the pre-trained decoder, giving a small but consistent gain in
-a pre-registered test (+0.2 points, 50/34 subjects better, $p{=}.022$). Throughout, generator-side
+a pre-registered test (+0.2 points, 50/34 subjects better, $p{=}.022$), replicated in a follow-up (+0.3, 52/30, $p{=}.003$). Throughout, generator-side
 metrics improved while the benefit for the pre-trained decoder did not, which is our main lesson.
 \end{abstract}
 
@@ -332,6 +332,14 @@ pre-registered rule. On the 86 Dreyer subjects at $k{=}10$, \B{G(diff)+B2 reache
 GPT samples cost $-0.4$ (28/54); diffusion beat them directly by +0.65 points (62/23, $p{=}.0001$, secondary). From scratch, diffusion matched the GPT and classical augmentation
 (+2.7, with the most consistent split, 62/23). The gain on B2 is small in absolute terms; its
 importance is that it reverses the sign seen for every token-based generator.
+
+\B{Exp 16: follow-up (added after Exp 15).} Development data suggested that less noise might help B2
+more, so we tested lower noise levels (0.2, 0.35) and a 3.6$\times$ larger diffusion model under a new
+pre-registration. The larger model reached a lower held-out loss (.691 vs.\ .705) but was not better
+downstream; the rule chose the original model at noise 0.35. On Dreyer, G(diff)+B2 again beat B2
+(.729 vs.\ .727, +0.3, 52/30, $p{=}.003$), replicating Exp 15 with the same small effect. Samples
+closer to the user's own trial helped the scratch decoder less (+1.3 vs.\ +2.7), which needs more varied
+data. A pre-committed rule (continue only above +1.0 point) was not reached, and experiments were frozen.
 
 \begin{figure*}[!t]
 \centering

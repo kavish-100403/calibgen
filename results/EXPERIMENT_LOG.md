@@ -753,3 +753,31 @@ tried; the v1 model's validation loss was still falling slightly at 60k steps.
 - Decision rule for what follows Exp 16 (fixed 2026-11-26, before its result): if G(diff)+B2 - B2 on Dreyer
   is > +1.0 point with p<.05 -> one final pre-registered experiment (per-user adaptation of the diffusion
   model) by Sunday 2026-11-29; otherwise freeze. Hard stop for experiments: Sunday night either way.
+
+### Exp 16 result (CloudBurst A100, job 44346; transcribed from burst_44346.out, JSON pending download)
+Training diffusion_v2 (26.5M params, 80k steps, 83 min): EMA val loss .6906 (train .6859) vs v1 .7049.
+DEV (15 held-out PhysioNet, k=10, guidance 1), G(diff)+B2 - B2 / G(diff)+B0 - B0:
+| model | strength | vs B2 | vs B0 |
+| v1 | 0.2 | +0.9 (8/3, p=.044) | +4.8 (9/4, p=.023) |
+| v1 | 0.35 | +0.9 (7/2, p=.020) | +6.0 (13/1, p=.002) |
+| v2 | 0.2 | +0.7 (8/3, p=.081) | +4.1 (9/5, p=.041) |
+| v2 | 0.35 | +0.7 (7/3, p=.058) | +4.8 (10/4, p=.014) |
+Rule -> v1, strength 0.35 (v1 settings equal at 5 decimals, 0.00897; the script's max() chose 0.35, so it
+was larger at full precision). The larger model had lower loss but was not better downstream.
+CONFIRM (Dreyer2023, 86 subjects, k=10, v1, strength 0.35):
+| method | acc | vs reference | better/worse | Wilcoxon p |
+| B2 | .727 | | | |
+| G(same)+B2 | .723 | -0.4 vs B2 | 28/54 | .006 |
+| **G(diff)+B2** | **.729** | **+0.3 vs B2** | **52/30** | **.003** |
+| B0 | .580 | | | |
+| Classical+B0 | .609 | +2.9 vs B0 | 55/30 | <.001 |
+| G(same)+B0 | .608 | +2.8 vs B0 | 56/29 | .001 |
+| G(diff)+B0 | .593 | +1.3 vs B0 | 55/31 | .009 |
+- PRIMARY TEST (G(diff)+B2 vs B2): +0.3 points, 52/30, p=.003 -> MET. Replicates Exp 15 (+0.25, 50/34,
+  p=.022) with lower noise: same size, slightly more consistent.
+- Lower noise keeps samples close to the user's real trial: marginally better for B2, clearly worse for
+  the scratch decoder (+1.3 vs +2.7 at strength .5), which needs more varied samples.
+- Pre-committed follow-up rule (> +1.0 point on B2 -> one more experiment): NOT reached (+0.3) -> freeze.
+- Exp 17 data download (job 44357): cancelled by the system (SIGTERM) 22 min into the first dataset
+  (Yang2025); not resubmitted because the follow-up rule was not reached.
+EXPERIMENTS FROZEN 2026-11-27.
