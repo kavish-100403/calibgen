@@ -839,3 +839,23 @@ CONFIRM (Dreyer2023, 86 subjects, k=10):
   other recording setups did not change the generator (held-out loss also unchanged).
 - Secondary: v3 vs v1 from scratch +0.05, 37/37, p=.68. v1 vs B2 replicated a third time (+0.3, p=.004).
 EXPERIMENTS FINISHED 2026-11-28.
+
+## Exp 18 = per-user adaptation of the diffusion model (pre-registered 2026-11-28; EXPLORATORY, after the freeze)
+Disclosure: added at the team's request after Exp 17, as the last lever named in the report's future
+directions (a larger model, Exp 16, and more training data, Exp 17, did not help). Reported as exploratory
+whatever the outcome. Hard stop for experiments: Sunday 2026-11-29 night.
+Question: does fine-tuning the diffusion model on the user's own calibration trials make its samples more
+useful to the pre-trained decoder?
+- Method G(dadapt): for each subject, diffusion_v1 is fine-tuned for N steps on that subject's 2k aligned
+  calibration trials (all of them in every step; same v-prediction loss with 10% class dropout; AdamW lr 1e-4,
+  no weight decay, grad clip 1, seed = subject id), then samples are drawn exactly as for G(diff) (strength
+  0.35, guidance 1, same starting trials and seeds), then the original weights are restored. Only the
+  subject's calibration trials are used; nothing from the test trials.
+- DEV (15 held-out PhysioNet, k=10, seeds 0-2): N in {50, 200}. Rule fixed now: choose the N with the
+  larger mean G(dadapt)+B2 - G(diff)+B2 (tie -> 50). Dreyer runs whatever the dev result.
+- PRIMARY TEST (one test): Dreyer2023, 86 subjects, k=10, G(dadapt)+B2 vs G(diff)+B2 within the same run,
+  two-sided Wilcoxon on per-subject means; success = positive mean difference AND p<.05.
+  Secondary: G(dadapt)+B2 vs B2, and the scratch regime (G(dadapt)+B0 vs G(diff)+B0 and vs B0).
+- Diagnostic: adaptation loss at the start and end of fine-tuning (logged per subject); a large drop with no
+  downstream gain would point to memorizing the 20 trials.
+- Job hpc/exp18_job.sbatch (CloudBurst, resumable). No IV-2a data.
