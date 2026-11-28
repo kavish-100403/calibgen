@@ -1,0 +1,57 @@
+=== round 1 of max 15 (job 45568) Sat Nov 28 16:58:48 UTC 2026
+Submitted batch job 45569
+CONFIRM (Dreyer2023, 86 subjects, k = 2, 3, 5)
+k=2 B2             0.706 +- 0.119
+k=2 G(same)+B2     0.710 +- 0.122  vs B2 +0.004 (47/38 better/worse, p=0.220)
+k=2 B0             0.522 +- 0.043
+k=2 Classical+B0   0.518 +- 0.052  vs B0 -0.004 (31/52 better/worse, p=0.026)
+k=2 G(same)+B0     0.533 +- 0.062  vs B0 +0.011 (45/38 better/worse, p=0.320)
+k=2 G(diff)+B2     0.708 +- 0.119  vs B2 +0.001 (47/37 better/worse, p=0.400)
+k=2 G(diff)+B0     0.521 +- 0.048  vs B0 -0.001 (40/46 better/worse, p=0.321)
+k=3 B2             0.709 +- 0.117
+k=3 G(same)+B2     0.714 +- 0.119  vs B2 +0.005 (49/35 better/worse, p=0.063)
+k=3 B0             0.531 +- 0.042
+k=3 Classical+B0   0.538 +- 0.069  vs B0 +0.007 (42/44 better/worse, p=0.894)
+k=3 G(same)+B0     0.546 +- 0.081  vs B0 +0.015 (41/43 better/worse, p=0.474)
+k=3 G(diff)+B2     0.711 +- 0.116  vs B2 +0.002 (46/34 better/worse, p=0.030)
+k=3 G(diff)+B0     0.535 +- 0.056  vs B0 +0.004 (44/40 better/worse, p=0.693)
+k=5 B2             0.718 +- 0.116
+k=5 G(same)+B2     0.718 +- 0.119  vs B2 -0.000 (38/46 better/worse, p=0.543)
+k=5 B0             0.552 +- 0.080
+k=5 Classical+B0   0.562 +- 0.096  vs B0 +0.010 (48/37 better/worse, p=0.061)
+k=5 G(same)+B0     0.569 +- 0.104  vs B0 +0.017 (52/34 better/worse, p=0.023)
+k=5 G(diff)+B2     0.720 +- 0.117  vs B2 +0.002 (53/29 better/worse, p=0.018)
+k=5 G(diff)+B0     0.554 +- 0.091  vs B0 +0.002 (42/40 better/worse, p=0.644)
+BASELINES (Dreyer2023, k = 10, 15, 20, 30, 40)
+k=10 B2            0.727 +- 0.115
+k=10 B0            0.580 +- 0.105
+k=15 B2            0.734 +- 0.116
+k=15 B0            0.616 +- 0.126
+k=20 B2            0.743 +- 0.115
+k=20 B0            0.650 +- 0.134
+k=30 B2            0.760 +- 0.113
+k=30 B0            0.684 +- 0.141
+k=40 B2            0.772 +- 0.114
+k=40 B0            0.725 +- 0.150
+B0 Classical+B0  k= 2: acc 0.518 (ref 0.522) = ref at k*=-inf -> saved <0 trials/class, 95% CI [<0, +0.4] (n=86)
+B0 G(same)+B0    k= 2: acc 0.533 (ref 0.522) = ref at k*=3.1 -> saved +1.1 trials/class, 95% CI [<0, +2.0] (n=86)
+B0 G(diff)+B0    k= 2: acc 0.521 (ref 0.522) = ref at k*=-inf -> saved <0 trials/class, 95% CI [<0, +0.6] (n=86)
+B2 G(same)+B2    k= 2: acc 0.710 (ref 0.706) = ref at k*=3.2 -> saved +1.2 trials/class, 95% CI [<0, +2.4] (n=86)
+B2 G(diff)+B2    k= 2: acc 0.708 (ref 0.706) = ref at k*=2.5 -> saved +0.5 trials/class, 95% CI [<0, +1.5] (n=86)
+B0 Classical+B0  k= 3: acc 0.538 (ref 0.531) = ref at k*=3.6 -> saved +0.6 trials/class, 95% CI [-0.2, +1.3] (n=86)
+B0 G(same)+B0    k= 3: acc 0.546 (ref 0.531) = ref at k*=4.3 -> saved +1.3 trials/class, 95% CI [+0.3, +2.5] (n=86)
+B0 G(diff)+B0    k= 3: acc 0.535 (ref 0.531) = ref at k*=3.3 -> saved +0.3 trials/class, 95% CI [-0.2, +0.9] (n=86)
+B2 G(same)+B2    k= 3: acc 0.714 (ref 0.709) = ref at k*=4.0 -> saved +1.0 trials/class, 95% CI [+0.3, +2.4] (n=86)
+B2 G(diff)+B2    k= 3: acc 0.711 (ref 0.709) = ref at k*=3.4 -> saved +0.4 trials/class, 95% CI [+0.0, +0.9] (n=86)
+B0 Classical+B0  k= 5: acc 0.562 (ref 0.552) = ref at k*=6.4 -> saved +1.4 trials/class, 95% CI [+0.2, +3.3] (n=86)
+B0 G(same)+B0    k= 5: acc 0.569 (ref 0.552) = ref at k*=7.6 -> saved +2.6 trials/class, 95% CI [+0.7, +5.3] (n=86)
+B0 G(diff)+B0    k= 5: acc 0.554 (ref 0.552) = ref at k*=5.2 -> saved +0.2 trials/class, 95% CI [-0.5, +1.1] (n=86)
+B2 G(same)+B2    k= 5: acc 0.718 (ref 0.718) = ref at k*=4.9 -> saved -0.1 trials/class, 95% CI [-1.1, +1.5] (n=86)
+B2 G(diff)+B2    k= 5: acc 0.720 (ref 0.718) = ref at k*=6.0 -> saved +1.0 trials/class, 95% CI [+0.2, +2.8] (n=86)
+B0 Classical+B0  k=10: acc 0.610 (ref 0.580) = ref at k*=14.0 -> saved +4.0 trials/class, 95% CI [+2.2, +5.7] (n=86)
+B0 G(same)+B0    k=10: acc 0.608 (ref 0.580) = ref at k*=13.7 -> saved +3.7 trials/class, 95% CI [+2.0, +5.8] (n=86)
+B0 G(diff)+B0    k=10: acc 0.593 (ref 0.580) = ref at k*=11.6 -> saved +1.6 trials/class, 95% CI [+0.3, +2.7] (n=86)
+B2 G(same)+B2    k=10: acc 0.723 (ref 0.727) = ref at k*=7.3 -> saved -2.7 trials/class, 95% CI [-5.3, -0.6] (n=86)
+B2 G(diff)+B2    k=10: acc 0.729 (ref 0.727) = ref at k*=11.5 -> saved +1.5 trials/class, 95% CI [+0.4, +3.4] (n=86)
+reference curves: {'B0': {2: 0.522, 3: 0.531, 5: 0.552, 10: 0.58, 15: 0.616, 20: 0.65, 30: 0.684, 40: 0.725}, 'B2': {2: 0.706, 3: 0.709, 5: 0.718, 10: 0.727, 15: 0.734, 20: 0.743, 30: 0.76, 40: 0.772}}
+all done Sat Nov 28 20:21:08 UTC 2026
