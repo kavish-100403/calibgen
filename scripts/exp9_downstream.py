@@ -95,13 +95,19 @@ if __name__ == "__main__":
     ap.add_argument("--diff-adapt-steps", type=int, default=0, help="Exp 18: per-subject diffusion fine-tune steps")
     ap.add_argument("--diff-adapt-lr", type=float, default=1e-4)
     ap.add_argument("--subjects", type=int, default=0, help="smoke test: only the first N subjects")
+    ap.add_argument("--baselines-only", action="store_true",
+                    help="Exp 19: only B2 and B0 (no generation), for the calibration-trials-saved curve")
     a = ap.parse_args()
     CKPT, KS = a.ckpt, a.ks
+    if a.baselines_only:
+        assert not (a.diff or a.adapt_steps), "--baselines-only runs no generator"
     if a.out:
         OUT = RESULTS_DIR / "gpt" / a.out
     if a.no_plus:
         METHODS = [m for m in METHODS if "B2+" not in m]
         REF = {m: r for m, r in REF.items() if m in METHODS}
+    if a.baselines_only:
+        METHODS, REF = ["B2", "B0"], {}
     if a.adapt_steps:
         METHODS = METHODS + ["G(adapt)+B2", "G(adapt)+B0"]
         REF = {**REF, "G(adapt)+B2": "B2", "G(adapt)+B0": "B0"}
@@ -208,7 +214,7 @@ if __name__ == "__main__":
             codes = tok.tokenize(Xc) + off
             prefix = np.concatenate([(Kc * n_q + yc[ctx])[:, None], codes[ctx]], 1)
             gpt.load_state_dict(base_sd)
-            Xg, yg = tok.detokenize(generate_from(gpt, prefix, cls)), cls
+            Xg, yg = (Xc[:0], cls[:0]) if a.baselines_only else (tok.detokenize(generate_from(gpt, prefix, cls)), cls)
             if a.adapt_steps:
                 last_loss = adapt(codes, yc, int(s))
                 Xad = tok.detokenize(generate_from(gpt, prefix, cls))
@@ -240,6 +246,8 @@ if __name__ == "__main__":
                     net = load_pretrained(seed, data)
                     fit(net, Xc, yc, epochs=50, lr=1e-4, batch_size=16, seed=seed)
                     R.setdefault(b, {}).setdefault(key, []).append(accuracy(net, Xt, yt))
+                    if a.baselines_only:
+                        continue
                     net = load_pretrained(seed, data)
                     X, y, wt = _mix(Xc, yc, Xg, yg)
                     fit(net, X, y, weight=wt, epochs=20, lr=1e-4, batch_size=64, seed=seed)
@@ -267,7 +275,7 @@ if __name__ == "__main__":
                 net = EEGNet(dropout=0.5)
                 fit(net, Xc, yc, epochs=300, lr=1e-3, batch_size=16, seed=seed)
                 R.setdefault("B0", {}).setdefault(key, []).append(accuracy(net, Xt, yt))
-                scratch = [("Classical+B0", (Xa, ya)), ("G(same)+B0", (Xg, yg))]
+                scratch = [] if a.baselines_only else [("Classical+B0", (Xa, ya)), ("G(same)+B0", (Xg, yg))]
                 if a.diff:
                     scratch.append(("G(diff)+B0", (Xdf, yg)))
                 if a.diff2:

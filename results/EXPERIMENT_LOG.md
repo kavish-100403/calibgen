@@ -859,3 +859,42 @@ useful to the pre-trained decoder?
 - Diagnostic: adaptation loss at the start and end of fine-tuning (logged per subject); a large drop with no
   downstream gain would point to memorizing the 20 trials.
 - Job hpc/exp18_job.sbatch (CloudBurst, resumable). No IV-2a data.
+
+### Exp 18 dev result (job 45462, 2026-11-28)
+15 held-out PhysioNet subjects, k=10, seeds 0-2. Adaptation was slightly worse than no adaptation at both
+step counts; no difference is significant.
+
+| adapt steps | G(diff)+B2 vs B2 | G(dadapt)+B2 vs B2 | adapted - unadapted, B2 | adapted - unadapted, B0 |
+|---|---|---|---|---|
+| 50  | +0.9 (7/2, p=.020) | +0.6 (6/4, p=.072) | -0.27, 1/3, p=.20 | -1.16, 4/9, p=.28 |
+| 200 | +1.0 (8/2, p=.016) | +0.8 (8/3, p=.135) | -0.18, 2/5, p=.31 | -0.63, 5/8, p=.55 |
+
+Rule: larger mean G(dadapt)+B2 - G(diff)+B2 -> 200 steps (-0.18 vs -0.27). Dreyer runs with 200 steps.
+Loss diagnostic: at 50 steps the loss barely moves (e.g. .686 -> .694, .694 -> .682); at 200 steps it
+falls a little (.683 -> .647, .695 -> .668). No sign of memorizing the 20 trials, and also little sign
+that the model learns much about the user in this many steps.
+
+## Exp 19 = diffusion at very low calibration + calibration trials saved (pre-registered 2026-11-28; EXPLORATORY, after the freeze)
+Disclosure: added at the team's request while Exp 18 runs on Dreyer. Written before any diffusion run at
+k<10 and before any B0/B2 run at k>10. Reported as exploratory whatever the outcome. Hard stop: Sunday
+2026-11-29 night. No training; diffusion_v1 is used unchanged.
+Question (a): does the diffusion generator help the pre-trained decoder more when calibration is shortest?
+Motivation: every diffusion test so far was at k=10, where B2 is already strong; the GPT generator at k=2/3
+(Exp 13) was +0.4/+0.5 (n.s.).
+- Protocol: identical to Exp 16/17 (Dreyer2023, 86 subjects, scripts/exp9_downstream.py --eval dreyer2023
+  --no-plus, diffusion_v1, strength 0.35, guidance 1, same-class starting trials, 100/class, seeds 0-2),
+  with k = 2 (primary), 3 and 5 trials per class (first k in chronological order; test = all the rest).
+- PRIMARY TEST (one test, fixed now): G(diff)+B2 vs B2 at k=2, per-subject mean over seeds, two-sided
+  Wilcoxon, alpha .05; success = positive mean difference AND p<.05.
+  Secondary (reported, not claimed): k=3 and k=5; G(diff)+B0 vs B0; G(diff)+B0 vs Classical+B0.
+Question (b), descriptive (no hypothesis test): how many real calibration trials is generation worth?
+- Reference curves: B0 and B2 at k = 2, 3, 5 (run (a)) and k = 10, 15, 20, 30, 40 (new run, B0/B2 only,
+  --baselines-only; same subjects, seeds and protocol; test = all trials after the first k, so the test set
+  shrinks as k grows; smallest subject has 80 trials/class).
+- For each method at its k (k = 2, 3, 5 from run (a); k = 10 from exp17_dreyer.json, the same diffusion_v1
+  settings): k* = where the reference curve (mean over subjects, made monotone, linear in log k) reaches the
+  method's mean accuracy; trials saved = k* - k per class; 95% CI by bootstrap over subjects (2000, seed 0).
+  Methods: Classical+B0, G(same)+B0, G(diff)+B0 (reference B0); G(same)+B2, G(diff)+B2 (reference B2).
+  Headline quantity, fixed now: G(diff)+B0 at k=10. Outside the measured range is reported as such (> 30 or < 0).
+- Check: B2/B0 at k=10 from the new run should reproduce Exp 15-17 (.727/.580) to within hardware noise.
+- Job hpc/exp19_job.sbatch (CloudBurst, resumable); analysis scripts/exp19_trials_saved.py. No IV-2a data.
