@@ -51,7 +51,7 @@ unseen dataset (Dreyer2023), +2.8 points (58/28 subjects better, $p{=}.0004$), o
 augmentation. Removing the tokenizer changed the picture: diffusion samples, seeded from one real trial
 of the user, are the first that do not hurt the pre-trained decoder, giving a small but consistent gain in
 a pre-registered test (+0.2 points, 50/34 subjects better, $p{=}.022$), replicated three times (+0.3 each,
-$p{e}.014$). The size of this gain is set by the decoder, not the generator: for the
+$p{eq}.014$). The size of this gain is set by the decoder, not the generator: for the
 pre-trained decoder an extra \emph{real} trial is worth only $\sim$0.2 points, so a larger model, more
 training data and per-user fine-tuning of the generator did not change it. Throughout, generator-side
 metrics improved while the benefit for the pre-trained decoder did not, which is our main lesson.
