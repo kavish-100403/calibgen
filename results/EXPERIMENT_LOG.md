@@ -818,3 +818,24 @@ Question: does training the same diffusion model on more people help the pre-tra
   on per-subject means; "more data helps" = positive mean difference AND p<.05.
   Secondary: v3 vs B2, v1 vs B2, and the scratch regime (v3 vs v1 with B0).
 - Job hpc/exp17_job.sbatch (CloudBurst, resumable). No IV-2a data. Hard stop: Sunday 2026-11-29 night.
+
+### Exp 17 result (CloudBurst A100, job 45088, one round, 03:35-05:42 UTC 2026-11-28; from burst_45088.out)
+Quality rule (median within-subject CSP+LDA): Wang2026 .630 PASS (30 subj), Chang2025 .625 PASS (22),
+Forenzo2023 .649 PASS (24), GuttmannFlury2025 .558 FAIL (31) -> dropped.
+Training data: 47,266 trials (was 30,050): Wang 33,418 -> 11,921 after the 400/subject cap, Chang 1,780,
+Forenzo 3,515; classes 23,643/23,623. diffusion_v3: 60k steps, 42 min, EMA val loss .7051 (v1 .7049).
+DEV (15 held-out PhysioNet, k=10, strength .35; reported only): G(diff)+B2 (v1) +0.9 vs B2 (7/2),
+G(diff2)+B2 (v3) +0.9 (8/2); v3 vs v1: B2 -0.00 (1/1, p=.65), B0 -1.42 (1/10, p=.008).
+CONFIRM (Dreyer2023, 86 subjects, k=10):
+| method | acc | vs reference | better/worse | Wilcoxon p |
+| G(diff)+B2 (v1) | .729 | +0.3 vs B2 | 51/29 | .004 |
+| G(diff2)+B2 (v3) | .729 | +0.3 vs B2 | 51/30 | .002 |
+| B0 | .580 | | | |
+| Classical+B0 | .610 | +3.0 vs B0 | 56/30 | <.001 |
+| G(same)+B0 | .608 | +2.8 vs B0 | 56/29 | .001 |
+| G(diff)+B0 (v1) | .593 | +1.3 vs B0 | 56/30 | .008 |
+| G(diff2)+B0 (v3) | .594 | +1.4 vs B0 | 51/34 | .005 |
+- PRIMARY TEST (v3 vs v1 on top of B2): +0.00 points, 32/35, p=.95 -> NOT MET. More training data from
+  other recording setups did not change the generator (held-out loss also unchanged).
+- Secondary: v3 vs v1 from scratch +0.05, 37/37, p=.68. v1 vs B2 replicated a third time (+0.3, p=.004).
+EXPERIMENTS FINISHED 2026-11-28.
