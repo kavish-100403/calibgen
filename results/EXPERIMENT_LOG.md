@@ -794,3 +794,27 @@ its median within-subject accuracy is >= .60. Datasets that fail are dropped and
 - Added before any quality check (2026-11-27): datasets passing the rule contribute at most 400 trials per
   subject (random, class-balanced), the OpenBMI maximum, so no single dataset dominates the training set
   (Wang2026 has 770-1,700 trials per subject).
+
+### Exp 17 data download: outcome (2026-11-28)
+- Wang2026: 30/39 subjects, 33,418 trials (6 rejected for amplitude: 202-1,520 uV or nan; 3 truncated files).
+- GuttmannFlury2025, Chang2025, Forenzo2023: processed.
+- Yang2025 DROPPED: MOABB 1.7.2 fetches it per subject from NEMAR (about 4 GB per subject, 51 subjects), and
+  the loader's nanovolt-to-volt conversion leaves those files 1,000x too small (subject 15: 0.0044 uV), so
+  every subject fails the amplitude check. Fixing the units and downloading ~200 GB did not fit the time left.
+  The separately downloaded 65.6 GB figshare file was never used by MOABB.
+
+## Exp 17 = more training data for diffusion (pre-registered 2026-11-28; EXPLORATORY, after the freeze)
+Disclosure: added after the freeze, at the team's request, while the extra data were already downloading.
+Reported as exploratory whatever the outcome; Exp 15/16 stay the pre-registered diffusion results.
+Question: does training the same diffusion model on more people help the pre-trained decoder?
+- Data: the quality rule above on Wang2026, GuttmannFlury2025, Chang2025, Forenzo2023; passing datasets are
+  added to diff_train.npz with the 400-trials-per-subject cap. If none passes: no retraining, reported.
+- Model: diffusion_v3 = v1 recipe unchanged (base 64, 7.3M params, 60k steps, batch 128, lr 2e-4), only the
+  training data differ.
+- Test settings fixed now (Exp 16 choice, no new selection): k=10, strength 0.35, guidance 1, seeds 0-2.
+  v1 and v3 run in the SAME job with the same starting trials and seeds (G(diff) = v1, G(diff2) = v3).
+- DEV (15 held-out PhysioNet): reported only, no decision taken from it.
+- PRIMARY TEST (one test): Dreyer2023, 86 subjects, G(diff2)+B2 vs G(diff)+B2 (v3 vs v1), two-sided Wilcoxon
+  on per-subject means; "more data helps" = positive mean difference AND p<.05.
+  Secondary: v3 vs B2, v1 vs B2, and the scratch regime (v3 vs v1 with B0).
+- Job hpc/exp17_job.sbatch (CloudBurst, resumable). No IV-2a data. Hard stop: Sunday 2026-11-29 night.

@@ -6,6 +6,9 @@ PhysioNet subjects are used only to report a validation loss. Dreyer2023 and IV-
   python scripts/train_diffusion.py --prep            # laptop: writes data/processed/diff_train.npz (float16)
   python scripts/train_diffusion.py --steps 60000     # HPC: trains, saves results/checkpoints/diffusion_v1.pt
   python scripts/train_diffusion.py --steps 200 --batch 16 --smoke   # laptop check
+Exp 17: --data diff_train_plus --name diffusion_v3. Training is resumable: every 2,000 steps the full state is
+saved to results/checkpoints/{name}_resume.pt and a rerun with the same arguments continues from it
+(CloudBurst stops jobs after 20-60 min).
 """
 import argparse
 import json
@@ -50,6 +53,7 @@ if __name__ == "__main__":
     ap.add_argument("--base", type=int, default=64)
     ap.add_argument("--name", default="diffusion_v1")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--save-every", type=int, default=2000, help="resume-state interval (steps)")
     ap.add_argument("--data", default="diff_train", help="training file in data/processed (without .npz)")
     a = ap.parse_args()
     if a.prep:
@@ -72,9 +76,21 @@ if __name__ == "__main__":
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / 1000))
     print(f"{sum(p.numel() for p in model.parameters()) / 1e6:.1f}M params, {len(X)} train trials", flush=True)
-    t0, hist, run = time.time(), [], 0.0
+    t0, hist, run, start = time.time(), [], 0.0, 1
     amp = DEVICE.type == "cuda" and torch.cuda.is_bf16_supported()
-    for step in range(1, a.steps + 1):
+    resume = RESULTS_DIR / "checkpoints" / f"{a.name}{'_smoke' if a.smoke else ''}_resume.pt"
+    if resume.exists():
+        st = torch.load(resume, map_location=DEVICE, weights_only=False)
+        model.load_state_dict(st["model"])
+        ema.load_state_dict(st["ema"])
+        opt.load_state_dict(st["opt"])
+        sched.load_state_dict(st["sched"])
+        hist, run, start = st["hist"], st["run"], st["step"] + 1
+        torch.set_rng_state(st["rng"])
+        if DEVICE.type == "cuda":
+            torch.cuda.set_rng_state(st["cuda_rng"])
+        print(f"resumed from step {st['step']}", flush=True)
+    for step in range(start, a.steps + 1):
         ix = torch.randint(0, len(X), (a.batch,), device=DEVICE)
         model.train()
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
@@ -95,7 +111,14 @@ if __name__ == "__main__":
                                     for i in range(0, len(Xv), 250)]))
             hist.append(dict(step=step, train=run, val=vl))
             print(f"step {step}: train {run:.4f} val(held-out subj, EMA) {vl:.4f} ({time.time() - t0:.0f}s)", flush=True)
+        if step % a.save_every == 0 and step < a.steps:
+            torch.save(dict(model=model.state_dict(), ema=ema.state_dict(), opt=opt.state_dict(),
+                            sched=sched.state_dict(), hist=hist, run=run, step=step, rng=torch.get_rng_state(),
+                            cuda_rng=torch.cuda.get_rng_state() if DEVICE.type == "cuda" else None),
+                       str(resume) + ".tmp")
+            Path(str(resume) + ".tmp").replace(resume)  # atomic: a kill mid-save leaves the old state intact
     out = RESULTS_DIR / "checkpoints" / f"{a.name}{'_smoke' if a.smoke else ''}.pt"
     torch.save(dict(config=cfg, ema=ema.state_dict(), args=vars(a), hist=hist), out)
     (RESULTS_DIR / "gpt" / f"{a.name}{'_smoke' if a.smoke else ''}_train.json").write_text(json.dumps(hist, indent=1))
+    resume.unlink(missing_ok=True)
     print("saved", out, flush=True)

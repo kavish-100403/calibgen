@@ -17,6 +17,8 @@ IV-2a is NOT touched.   python scripts/exp9_downstream.py
 Exp 14 (--adapt-steps N): before generating, a copy of the GPT is fine-tuned for N steps on the subject's own
 calibration trials only (same-class pairs [c, trial A, c, trial B], A != B), then generates the same way;
 adds G(adapt)+B2 and G(adapt)+B0 (same recipes as the G(same) methods).
+Exp 17 (--diff2 NAME): a second diffusion model, sampled with the same settings, starting trials and seeds;
+adds G(diff2)+B2 and G(diff2)+B0, so the two diffusion models are compared within one run.
 """
 import json
 import sys
@@ -86,6 +88,7 @@ if __name__ == "__main__":
     ap.add_argument("--diff", default=None, help="Exp 15: diffusion checkpoint name (results/checkpoints)")
     ap.add_argument("--diff-strength", type=float, default=0.6, help="SDEdit noise level from a same-class trial")
     ap.add_argument("--diff-guidance", type=float, default=1.0)
+    ap.add_argument("--diff2", default=None, help="Exp 17: second diffusion checkpoint, same settings")
     ap.add_argument("--subjects", type=int, default=0, help="smoke test: only the first N subjects")
     a = ap.parse_args()
     CKPT, KS = a.ckpt, a.ks
@@ -109,6 +112,11 @@ if __name__ == "__main__":
         from calibgen.diffusion import load_diffusion
         DIFF, _ = load_diffusion(RESULTS_DIR / "checkpoints" / f"{a.diff}.pt", next(iter([torch.device(
             "cuda" if torch.cuda.is_available() else "cpu")])))
+        if a.diff2:
+            METHODS = METHODS + ["G(diff2)+B2", "G(diff2)+B0"]
+            REF = {**REF, "G(diff2)+B2": "B2", "G(diff2)+B0": "B0"}
+            DIFF2, _ = load_diffusion(RESULTS_DIR / "checkpoints" / f"{a.diff2}.pt", next(iter([torch.device(
+                "cuda" if torch.cuda.is_available() else "cpu")])))
     if a.subjects:
         va_s = va_s[:a.subjects]
     cfg = json.loads((PRETRAIN_DIR / f"tokenizer_{a.tok}_report.json").read_text())["config"]
@@ -179,6 +187,12 @@ if __name__ == "__main__":
                                                   guidance=a.diff_guidance, x_init=np.clip(Xc[ctx[i:i + 50]], -10, 10),
                                                   strength=a.diff_strength, seed=int(s) * 1000 + i)
                                       for i in range(0, 2 * M, 50)])
+                if a.diff2:
+                    Xdf2 = np.concatenate([DIFF2.sample(cls[i:i + 50], (len(cls[i:i + 50]),) + Xc.shape[1:],
+                                                        guidance=a.diff_guidance,
+                                                        x_init=np.clip(Xc[ctx[i:i + 50]], -10, 10),
+                                                        strength=a.diff_strength, seed=int(s) * 1000 + i)
+                                           for i in range(0, 2 * M, 50)])
             Xa, ya = classical_augment(Xc, yc, M, np.random.default_rng(int(s)))
             torch.cuda.empty_cache()
 
@@ -196,6 +210,11 @@ if __name__ == "__main__":
                         X, y, wt = _mix(Xc, yc, Xdf, yg)
                         fit(net, X, y, weight=wt, epochs=20, lr=1e-4, batch_size=64, seed=seed)
                         R.setdefault("G(diff)+B2", {}).setdefault(key, []).append(accuracy(net, Xt, yt))
+                    if a.diff2 and b == "B2":
+                        net = load_pretrained(seed, data)
+                        X, y, wt = _mix(Xc, yc, Xdf2, yg)
+                        fit(net, X, y, weight=wt, epochs=20, lr=1e-4, batch_size=64, seed=seed)
+                        R.setdefault("G(diff2)+B2", {}).setdefault(key, []).append(accuracy(net, Xt, yt))
                     if a.adapt_steps and b == "B2":
                         net = load_pretrained(seed, data)
                         X, y, wt = _mix(Xc, yc, Xad, yg)
@@ -207,6 +226,8 @@ if __name__ == "__main__":
                 scratch = [("Classical+B0", (Xa, ya)), ("G(same)+B0", (Xg, yg))]
                 if a.diff:
                     scratch.append(("G(diff)+B0", (Xdf, yg)))
+                if a.diff2:
+                    scratch.append(("G(diff2)+B0", (Xdf2, yg)))
                 if a.adapt_steps:
                     scratch.append(("G(adapt)+B0", (Xad, yg)))
                 for name, (Xs_, ys_) in scratch:

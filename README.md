@@ -97,6 +97,10 @@ python scripts/exp9_downstream.py                                   # held-out P
 python scripts/exp9_downstream.py --eval dreyer2023 --no-plus --ks 10 5         # Exp 11
 python scripts/exp9_downstream.py --eval dreyer2023 --no-plus --ks 10 --diff diffusion_v1 \
     --diff-strength 0.5 --diff-guidance 1                           # Exp 15
+
+# 5. Exp 17 (exploratory): more training data for diffusion; the whole chain is in hpc/exp17_job.sbatch
+python scripts/preprocess_extra.py --dataset wang2026             # also guttmannflury2025, chang2025, forenzo2023
+python scripts/exp17_quality.py wang2026 guttmannflury2025 chang2025 forenzo2023
 ```
 
 The exact command and settings of each experiment are in its job script (`hpc/exp*_job.sbatch`) and
