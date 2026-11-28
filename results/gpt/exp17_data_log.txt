@@ -1,0 +1,4 @@
+wang2026: 30 subjects, 33418 trials -> 11921 after the 400/subject cap, aligned std 1.00
+chang2025: 22 subjects, 1780 trials -> 1780 after the 400/subject cap, aligned std 1.00
+forenzo2023: 24 subjects, 3515 trials -> 3515 after the 400/subject cap, aligned std 1.00
+diff_train_plus: (47266, 22, 512) (was (30050, 22, 512)), class counts [23643 23623]
