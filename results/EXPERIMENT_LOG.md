@@ -916,3 +916,37 @@ Question (b), descriptive (no hypothesis test): how many real calibration trials
 - Conclusion: fine-tuning the diffusion model on the user's 20 calibration trials does not change its
   samples' value. With Exp 16 (larger model) and Exp 17 (more data), every generator-side lever leaves the
   B2 gain at +0.3 points.
+
+### Exp 19 result (CloudBurst job 45568, 3 h 22 min)
+(a) Diffusion at very low calibration, Dreyer2023, 86 subjects (same run; vs B2 / vs B0):
+| k | B2 | G(diff)+B2 | G(same)+B2 | B0 | Classical+B0 | G(same)+B0 | G(diff)+B0 |
+|---|---|---|---|---|---|---|---|
+| 2 | .706 | +0.1, 47/37, p=.40 | +0.4, 47/38, p=.22 | .522 | -0.4, p=.026 | +1.1, p=.32 | -0.1, p=.32 |
+| 3 | .709 | +0.2, 46/34, p=.030 | +0.5, p=.063 | .531 | +0.7, p=.89 | +1.5, p=.47 | +0.4, p=.69 |
+| 5 | .718 | +0.2, 53/29, p=.018 | -0.0, p=.54 | .552 | +1.0, p=.061 | +1.7, p=.023 | +0.2, p=.64 |
+- PRIMARY TEST (G(diff)+B2 vs B2 at k=2): +0.1 points, 47/37, p=.40 -> NOT MET.
+- Secondary (uncorrected): k=3 and k=5 positive and p<.05 (+0.2 each). The diffusion gain on B2 does not
+  grow as k falls; it stays at +0.1..+0.3 points for k = 2..10. From scratch, diffusion helps only at k=10.
+  G(same) rows reproduce Exp 13 (k=2/3) and Exp 11 (k=5) to within 0.3 points.
+(b) Reference curves (B2 / B0 at k = 2, 3, 5 from (a); 10..40 from --baselines-only):
+| k | 2 | 3 | 5 | 10 | 15 | 20 | 30 | 40 |
+|---|---|---|---|---|---|---|---|---|
+| B2 | .706 | .709 | .718 | .727 | .734 | .743 | .760 | .772 |
+| B0 | .522 | .531 | .552 | .580 | .616 | .650 | .684 | .725 |
+- Check passed: k=10 reproduces Exp 15-17 (.727 / .580).
+- B2 gains ~0.15 points per real trial over k = 10..40; B0 gains ~0.7 per trial over 10..20 (B0's curve
+  does not flatten by k=40). B2 with 2 trials/class (.706) equals B0 with ~35 (interpolated): pre-training
+  is worth ~33 real trials per class.
+Calibration trials saved (k* - k per class, 95% bootstrap CI over subjects):
+| method | k=2 | k=3 | k=5 | k=10 |
+|---|---|---|---|---|
+| Classical+B0 | <0 | +0.6 [-0.2, 1.3] | +1.4 [0.2, 3.3] | +4.0 [2.2, 5.7] |
+| G(same)+B0 (GPT) | +1.1 [<0, 2.0] | +1.3 [0.3, 2.5] | +2.6 [0.7, 5.3] | +3.7 [2.0, 5.8] |
+| G(diff)+B0 | <0 | +0.3 [-0.2, 0.9] | +0.2 [-0.5, 1.1] | **+1.6 [0.3, 2.7]** (headline) |
+| G(same)+B2 (GPT) | +1.2 [<0, 2.4] | +1.0 [0.3, 2.4] | -0.1 [-1.1, 1.5] | -2.7 [-5.3, -0.6] |
+| G(diff)+B2 | +0.5 [<0, 1.5] | +0.4 [0.0, 0.9] | +1.0 [0.2, 2.8] | +1.5 [0.4, 3.4] |
+(k=10 rows for G(diff) from exp17_dreyer.json, the other k=10 rows from the same file; descriptive only.)
+- Headline (fixed in advance): diffusion samples save 1.6 real trials/class for the scratch decoder at
+  k=10; the GPT samples and classical augmentation save ~4. On top of B2, diffusion saves 1.5 trials/class.
+- Correction to the report draft: B0's per-trial value does NOT fall with k (it rises from ~0.6 to ~0.7
+  points/trial), so the "at least 5 trials" statement was wrong; the measured value is 3.7 (GPT).

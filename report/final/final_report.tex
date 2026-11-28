@@ -51,9 +51,10 @@ unseen dataset (Dreyer2023), +2.8 points (58/28 subjects better, $p{=}.0004$), o
 augmentation. Removing the tokenizer changed the picture: diffusion samples, seeded from one real trial
 of the user, are the first that do not hurt the pre-trained decoder, giving a small but consistent gain in
 a pre-registered test (+0.2 points, 50/34 subjects better, $p{=}.022$), replicated three times (+0.3 each,
-$p{\leq}.014$). The size of this gain is set by the decoder, not the generator: for the
-pre-trained decoder an extra \emph{real} trial is worth only $\sim$0.2 points, so a larger model, more
-training data and per-user fine-tuning of the generator did not change it. Throughout, generator-side
+$p{\leq}.014$). Measured in calibration trials, these samples are worth 1.5 real trials per class,
+while pre-training itself is worth $\sim$33 and each further real trial adds only 0.15 points to the
+pre-trained decoder; this bound explains why a larger model, more data and per-user fine-tuning of the
+generator left the gain unchanged. From scratch, generation saves about 4 real trials per class. Throughout, generator-side
 metrics improved while the benefit for the pre-trained decoder did not, which is our main lesson.
 \end{abstract}
 
@@ -82,9 +83,9 @@ subjects of a different dataset.
 with an analysis of why generator quality and downstream utility diverge.
 (4) A diffusion generator seeded from the user's own trials, the only generator that helps the
 pre-trained decoder (small, found in four separate runs on 86 new subjects).
-(5) An explanation in terms of the value of a real trial: for the pre-trained decoder each extra real
-calibration trial is worth only $\sim$0.2 points, which bounds what any synthetic trial can add
-(Sec.~\ref{sec:value}).
+(5) A calibration-trials-saved analysis: pre-training is worth $\sim$33 real trials per class and each
+further real trial adds only 0.15 points, which bounds what any synthetic trial can add to the
+pre-trained decoder (Sec.~\ref{sec:value}).
 
 % ===========================================================================
 \section{Data and Protocol}
@@ -395,24 +396,52 @@ Fig.~\ref{fig:main} summarizes these results.
 \section{Discussion: What Is a Real Trial Worth?}
 \label{sec:value}
 
-The clearest way to judge a synthetic trial is against a real one. On the 86 Dreyer subjects, B2
-rises from .706 with 2 real trials per class to .709, .718 and .727 with 3, 5 and 10: going from 5 to 10
-real trials adds 0.9 points, about \B{0.2 points per real trial}. B0 gains 2.8 points over the same
-step, about 0.6 points per real trial. This gives a simple bound. Even a perfect generator, whose samples
-were indistinguishable from new real trials of the user, could add only what more real trials add, and
-for B2 that is little: the decoder already holds the population prior from 94 subjects, and a few
-of the user's trials are enough to adapt it. Against this bound the results become consistent:
+The clearest way to judge a synthetic trial is against a real one. In Exp~19 (exploratory, after the
+freeze) we measured both decoders on the 86 Dreyer subjects with 2 to 40 real trials per class
+(Table~\ref{tab:value}) and expressed each method's gain as \emph{calibration trials saved}: the number
+of extra real trials per class the decoder alone needs to reach the same accuracy (interpolated in
+$\log k$; 95\% bootstrap intervals over subjects).
+
+\begin{fixedtable}
+\captionof{table}{Dreyer2023, 86 subjects. Top: decoders alone vs.\ real trials per class. Bottom:
+real trials per class saved by 100 synthetic trials per class at $k{=}10$ [95\% interval].}
+\label{tab:value}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$k$ & 2 & 3 & 5 & 10 & 15 & 20 & 30 & 40\\
+\midrule
+B2 & .706 & .709 & .718 & .727 & .734 & .743 & .760 & .772\\
+B0 & .522 & .531 & .552 & .580 & .616 & .650 & .684 & .725\\
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Synthetic source ($k{=}10$) & added to B0 & added to B2\\
+\midrule
+classical augmentation & +4.0 [2.2, 5.7] & --\\
+GPT, same-class context & +3.7 [2.0, 5.8] & $-$2.7 [$-$5.3, $-$0.6]\\
+diffusion (SDEdit 0.35) & +1.6 [0.3, 2.7] & +1.5 [0.4, 3.4]\\
+\bottomrule
+\end{tabular}
+\end{fixedtable}
+
+Three observations explain the whole project.
 \begin{itemize}
-\item The diffusion gain on B2 (+0.2 to +0.3 points, in four separate runs) is worth about one to two
-real trials per class: small, but in the range the bound allows.
-\item Every lever that improves the generator itself (a 3.6$\times$ larger model, Exp~16; 57\% more
-training data, Exp~17; classifier feedback, Exp~12; per-user fine-tuning, Exp~14 and~18) leaves the B2
-gain unchanged, because the limit is in what B2 can still learn, not in sample quality.
-\item From scratch, real trials are worth three times as much, and the generator's +2.8 points at
-$k{=}10$ is as large as the whole gain from 5 to 10 real trials per class; since each extra trial is
-worth less as $k$ grows, this is a saving of at least 5 trials per class.
+\item \B{Pre-training is worth $\sim$33 real trials per class.} B2 with 2 trials (.706) matches B0
+with about 35. Between 10 and 40 trials each extra real trial adds only \B{0.15 points} to B2, but
+about 0.7 to B0. This bounds what any generator can add to B2: even samples indistinguishable from new
+real trials could add only what more real trials add.
+\item \B{Against that bound, diffusion helps B2 by the value of 1.5 real trials} (+0.2 to +0.3 points,
+in four separate runs), while the token-based GPT costs the value of 2.7. Every lever on the generator
+itself (larger model, Exp~16; more data, Exp~17; classifier feedback, Exp~12; per-user fine-tuning,
+Exp~14 and~18) left this unchanged.
+\item \B{From scratch, generation saves about 4 real trials per class} at $k{=}10$ (GPT 3.7, a 27\%
+shorter calibration for the same accuracy), on par with classical augmentation.
 \end{itemize}
-Generation therefore pays where calibration data are the decoder's main source of information, and
+The gain on B2 also did not grow at very low calibration: at $k{=}2$ diffusion samples added +0.1
+points (47/37, $p{=}.40$; pre-registered, \B{not met}), and +0.2 at $k{=}3$ and 5 ($p{=}.03$ and $.02$,
+uncorrected). Generation therefore pays where calibration data are the decoder's main source of information, and
 cannot pay much where a pre-trained model has already supplied it.
 
 % ===========================================================================
