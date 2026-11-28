@@ -1,0 +1,35 @@
+=== round 1 of max 15 (job 45462) Sat Nov 28 15:02:48 UTC 2026
+Submitted batch job 45467
+DEV adapt steps=50
+k=10 G(diff)+B2    0.781 +- 0.148  vs B2 +0.009 (7/2 better/worse, p=0.020)
+k=10 G(diff)+B0    0.601 +- 0.122  vs B0 +0.060 (13/1 better/worse, p=0.002)
+k=10 G(dadapt)+B2  0.779 +- 0.151  vs B2 +0.006 (6/4 better/worse, p=0.072)
+k=10 G(dadapt)+B0  0.589 +- 0.125  vs B0 +0.049 (9/4 better/worse, p=0.039)
+exp18_dev_a50.json: adapted vs unadapted, B2: -0.27 points, 1/3 better/worse, p=0.1975 (n=15)
+exp18_dev_a50.json: adapted vs unadapted, B0: -1.16 points, 4/9 better/worse, p=0.2769 (n=15)
+k=10 subject 108: B2 0.827  G(same)+B2 0.787  B0 0.547  Classical+B0 0.800  G(same)+B0 0.720  G(diff)+B2 0.853  G(diff)+B0 0.747  G(dadapt)+B2 0.853  G(dadapt)+B0 0.747  diff-adapt-loss 0.686->0.694
+k=10 subject 109: B2 0.547  G(same)+B2 0.427  B0 0.480  Classical+B0 0.560  G(same)+B0 0.453  G(diff)+B2 0.547  G(diff)+B0 0.520  G(dadapt)+B2 0.533  G(dadapt)+B0 0.493  diff-adapt-loss 0.694->0.682
+DEV adapt steps=200
+k=10 G(diff)+B2    0.781 +- 0.148  vs B2 +0.010 (8/2 better/worse, p=0.016)
+k=10 G(diff)+B0    0.603 +- 0.122  vs B0 +0.059 (12/2 better/worse, p=0.004)
+k=10 G(dadapt)+B2  0.780 +- 0.150  vs B2 +0.008 (8/3 better/worse, p=0.135)
+k=10 G(dadapt)+B0  0.597 +- 0.118  vs B0 +0.052 (12/3 better/worse, p=0.017)
+exp18_dev_a200.json: adapted vs unadapted, B2: -0.18 points, 2/5 better/worse, p=0.3061 (n=15)
+exp18_dev_a200.json: adapted vs unadapted, B0: -0.63 points, 5/8 better/worse, p=0.5512 (n=15)
+k=10 subject 108: B2 0.827  G(same)+B2 0.787  B0 0.560  Classical+B0 0.800  G(same)+B0 0.720  G(diff)+B2 0.853  G(diff)+B0 0.747  G(dadapt)+B2 0.840  G(dadapt)+B0 0.720  diff-adapt-loss 0.683->0.647
+k=10 subject 109: B2 0.547  G(same)+B2 0.427  B0 0.493  Classical+B0 0.547  G(same)+B0 0.453  G(diff)+B2 0.547  G(diff)+B0 0.520  G(dadapt)+B2 0.560  G(dadapt)+B0 0.507  diff-adapt-loss 0.695->0.668
+{50: np.float64(-0.0026666666666666766), 200: np.float64(-0.0017777777777777967)}
+CHOSEN adapt steps=200
+CONFIRM (Dreyer2023, 86 subjects, adapt steps=200)
+k=10 B2            0.727 +- 0.115
+k=10 G(same)+B2    0.723 +- 0.118  vs B2 -0.004 (29/54 better/worse, p=0.007)
+k=10 B0            0.580 +- 0.105
+k=10 Classical+B0  0.609 +- 0.124  vs B0 +0.030 (56/29 better/worse, p=0.000)
+k=10 G(same)+B0    0.608 +- 0.120  vs B0 +0.028 (55/29 better/worse, p=0.001)
+k=10 G(diff)+B2    0.729 +- 0.116  vs B2 +0.003 (51/29 better/worse, p=0.003)
+k=10 G(diff)+B0    0.593 +- 0.109  vs B0 +0.014 (56/30 better/worse, p=0.007)
+k=10 G(dadapt)+B2  0.729 +- 0.115  vs B2 +0.003 (47/33 better/worse, p=0.014)
+k=10 G(dadapt)+B0  0.594 +- 0.107  vs B0 +0.014 (55/31 better/worse, p=0.004)
+exp18_dreyer.json: adapted vs unadapted, B2: -0.02 points, 34/39 better/worse, p=0.8323 (n=86)
+exp18_dreyer.json: adapted vs unadapted, B0: +0.08 points, 47/35 better/worse, p=0.5997 (n=86)
+all done Sat Nov 28 16:44:43 UTC 2026

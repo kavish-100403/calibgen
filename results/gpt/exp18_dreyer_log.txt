@@ -1,0 +1,100 @@
+/scratch/kr3565/calibgen/scripts/exp9_downstream.py:183: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  losses.append(float(loss))
+/scratch/kr3565/calibgen_venv/lib/python3.12/site-packages/torch/nn/modules/conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1104.)
+  return F.conv2d(
+k=10 subject 3001: B2 0.841  G(same)+B2 0.850  B0 0.539  Classical+B0 0.597  G(same)+B0 0.598  G(diff)+B2 0.856  G(diff)+B0 0.586  G(dadapt)+B2 0.847  G(dadapt)+B0 0.597  diff-adapt-loss 0.744->0.669
+k=10 subject 3002: B2 0.664  G(same)+B2 0.652  B0 0.511  Classical+B0 0.500  G(same)+B0 0.500  G(diff)+B2 0.673  G(diff)+B0 0.514  G(dadapt)+B2 0.677  G(dadapt)+B0 0.532  diff-adapt-loss 0.876->0.730
+k=10 subject 3003: B2 0.912  G(same)+B2 0.903  B0 0.642  Classical+B0 0.776  G(same)+B0 0.644  G(diff)+B2 0.911  G(diff)+B0 0.688  G(dadapt)+B2 0.915  G(dadapt)+B0 0.695  diff-adapt-loss 0.851->0.735
+k=10 subject 3004: B2 0.689  G(same)+B2 0.688  B0 0.497  Classical+B0 0.562  G(same)+B0 0.511  G(diff)+B2 0.682  G(diff)+B0 0.541  G(dadapt)+B2 0.691  G(dadapt)+B0 0.532  diff-adapt-loss 0.843->0.694
+k=10 subject 3005: B2 0.618  G(same)+B2 0.618  B0 0.547  Classical+B0 0.518  G(same)+B0 0.509  G(diff)+B2 0.618  G(diff)+B0 0.521  G(dadapt)+B2 0.626  G(dadapt)+B0 0.506  diff-adapt-loss 0.782->0.705
+k=10 subject 3006: B2 0.765  G(same)+B2 0.770  B0 0.544  Classical+B0 0.567  G(same)+B0 0.586  G(diff)+B2 0.776  G(diff)+B0 0.553  G(dadapt)+B2 0.768  G(dadapt)+B0 0.535  diff-adapt-loss 0.732->0.662
+k=10 subject 3007: B2 0.655  G(same)+B2 0.655  B0 0.565  Classical+B0 0.508  G(same)+B0 0.548  G(diff)+B2 0.650  G(diff)+B0 0.553  G(dadapt)+B2 0.645  G(dadapt)+B0 0.559  diff-adapt-loss 0.831->0.700
+k=10 subject 3008: B2 0.683  G(same)+B2 0.676  B0 0.536  Classical+B0 0.552  G(same)+B0 0.550  G(diff)+B2 0.691  G(diff)+B0 0.536  G(dadapt)+B2 0.691  G(dadapt)+B0 0.538  diff-adapt-loss 0.721->0.678
+k=10 subject 3009: B2 0.564  G(same)+B2 0.552  B0 0.520  Classical+B0 0.605  G(same)+B0 0.588  G(diff)+B2 0.565  G(diff)+B0 0.511  G(dadapt)+B2 0.583  G(dadapt)+B0 0.541  diff-adapt-loss 0.867->0.730
+k=10 subject 3010: B2 0.895  G(same)+B2 0.894  B0 0.795  Classical+B0 0.859  G(same)+B0 0.865  G(diff)+B2 0.905  G(diff)+B0 0.806  G(dadapt)+B2 0.905  G(dadapt)+B0 0.802  diff-adapt-loss 0.747->0.675
+k=10 subject 3011: B2 0.600  G(same)+B2 0.592  B0 0.515  Classical+B0 0.541  G(same)+B0 0.515  G(diff)+B2 0.597  G(diff)+B0 0.558  G(dadapt)+B2 0.594  G(dadapt)+B0 0.574  diff-adapt-loss 0.829->0.704
+k=10 subject 3012: B2 0.542  G(same)+B2 0.535  B0 0.726  Classical+B0 0.603  G(same)+B0 0.603  G(diff)+B2 0.544  G(diff)+B0 0.571  G(dadapt)+B2 0.538  G(dadapt)+B0 0.567  diff-adapt-loss 0.802->0.743
+k=10 subject 3013: B2 0.673  G(same)+B2 0.680  B0 0.561  Classical+B0 0.588  G(same)+B0 0.606  G(diff)+B2 0.676  G(diff)+B0 0.542  G(dadapt)+B2 0.677  G(dadapt)+B0 0.533  diff-adapt-loss 0.832->0.677
+k=10 subject 3014: B2 0.633  G(same)+B2 0.623  B0 0.489  Classical+B0 0.542  G(same)+B0 0.500  G(diff)+B2 0.620  G(diff)+B0 0.526  G(dadapt)+B2 0.632  G(dadapt)+B0 0.520  diff-adapt-loss 0.823->0.691
+k=10 subject 3015: B2 0.811  G(same)+B2 0.812  B0 0.592  Classical+B0 0.621  G(same)+B0 0.665  G(diff)+B2 0.812  G(diff)+B0 0.659  G(dadapt)+B2 0.812  G(dadapt)+B0 0.661  diff-adapt-loss 0.760->0.687
+k=10 subject 3016: B2 0.662  G(same)+B2 0.658  B0 0.529  Classical+B0 0.523  G(same)+B0 0.517  G(diff)+B2 0.671  G(diff)+B0 0.533  G(dadapt)+B2 0.677  G(dadapt)+B0 0.533  diff-adapt-loss 0.831->0.735
+k=10 subject 3017: B2 0.573  G(same)+B2 0.573  B0 0.464  Classical+B0 0.517  G(same)+B0 0.548  G(diff)+B2 0.571  G(diff)+B0 0.512  G(dadapt)+B2 0.577  G(dadapt)+B0 0.512  diff-adapt-loss 0.867->0.704
+k=10 subject 3018: B2 0.853  G(same)+B2 0.871  B0 0.802  Classical+B0 0.836  G(same)+B0 0.877  G(diff)+B2 0.848  G(diff)+B0 0.791  G(dadapt)+B2 0.848  G(dadapt)+B0 0.782  diff-adapt-loss 0.827->0.734
+k=10 subject 3019: B2 0.900  G(same)+B2 0.882  B0 0.770  Classical+B0 0.900  G(same)+B0 0.773  G(diff)+B2 0.908  G(diff)+B0 0.808  G(dadapt)+B2 0.909  G(dadapt)+B0 0.812  diff-adapt-loss 0.775->0.664
+k=10 subject 3020: B2 0.836  G(same)+B2 0.839  B0 0.818  Classical+B0 0.838  G(same)+B0 0.798  G(diff)+B2 0.844  G(diff)+B0 0.821  G(dadapt)+B2 0.844  G(dadapt)+B0 0.811  diff-adapt-loss 0.821->0.682
+k=10 subject 3021: B2 0.795  G(same)+B2 0.779  B0 0.567  Classical+B0 0.533  G(same)+B0 0.536  G(diff)+B2 0.798  G(diff)+B0 0.573  G(dadapt)+B2 0.794  G(dadapt)+B0 0.571  diff-adapt-loss 0.791->0.726
+k=10 subject 3022: B2 0.715  G(same)+B2 0.682  B0 0.498  Classical+B0 0.612  G(same)+B0 0.662  G(diff)+B2 0.727  G(diff)+B0 0.565  G(dadapt)+B2 0.732  G(dadapt)+B0 0.532  diff-adapt-loss 0.808->0.724
+k=10 subject 3023: B2 0.821  G(same)+B2 0.847  B0 0.558  Classical+B0 0.539  G(same)+B0 0.589  G(diff)+B2 0.821  G(diff)+B0 0.518  G(dadapt)+B2 0.811  G(dadapt)+B0 0.547  diff-adapt-loss 0.802->0.711
+k=10 subject 3024: B2 0.944  G(same)+B2 0.939  B0 0.668  Classical+B0 0.755  G(same)+B0 0.770  G(diff)+B2 0.941  G(diff)+B0 0.720  G(dadapt)+B2 0.941  G(dadapt)+B0 0.720  diff-adapt-loss 0.820->0.675
+k=10 subject 3025: B2 0.930  G(same)+B2 0.927  B0 0.894  Classical+B0 0.915  G(same)+B0 0.900  G(diff)+B2 0.932  G(diff)+B0 0.905  G(dadapt)+B2 0.930  G(dadapt)+B0 0.906  diff-adapt-loss 0.847->0.690
+k=10 subject 3026: B2 0.770  G(same)+B2 0.809  B0 0.483  Classical+B0 0.583  G(same)+B0 0.635  G(diff)+B2 0.794  G(diff)+B0 0.529  G(dadapt)+B2 0.788  G(dadapt)+B0 0.548  diff-adapt-loss 0.801->0.723
+k=10 subject 3027: B2 0.582  G(same)+B2 0.585  B0 0.555  Classical+B0 0.555  G(same)+B0 0.541  G(diff)+B2 0.589  G(diff)+B0 0.495  G(dadapt)+B2 0.600  G(dadapt)+B0 0.526  diff-adapt-loss 0.839->0.717
+k=10 subject 3028: B2 0.635  G(same)+B2 0.642  B0 0.517  Classical+B0 0.592  G(same)+B0 0.567  G(diff)+B2 0.630  G(diff)+B0 0.583  G(dadapt)+B2 0.633  G(dadapt)+B0 0.589  diff-adapt-loss 0.783->0.708
+k=10 subject 3029: B2 0.661  G(same)+B2 0.648  B0 0.508  Classical+B0 0.524  G(same)+B0 0.520  G(diff)+B2 0.652  G(diff)+B0 0.529  G(dadapt)+B2 0.653  G(dadapt)+B0 0.542  diff-adapt-loss 0.835->0.697
+k=10 subject 3030: B2 0.661  G(same)+B2 0.658  B0 0.598  Classical+B0 0.538  G(same)+B0 0.545  G(diff)+B2 0.673  G(diff)+B0 0.582  G(dadapt)+B2 0.667  G(dadapt)+B0 0.583  diff-adapt-loss 0.779->0.725
+k=10 subject 3031: B2 0.779  G(same)+B2 0.780  B0 0.841  Classical+B0 0.745  G(same)+B0 0.730  G(diff)+B2 0.777  G(diff)+B0 0.806  G(dadapt)+B2 0.771  G(dadapt)+B0 0.808  diff-adapt-loss 0.846->0.704
+k=10 subject 3032: B2 0.785  G(same)+B2 0.820  B0 0.556  Classical+B0 0.526  G(same)+B0 0.605  G(diff)+B2 0.794  G(diff)+B0 0.614  G(dadapt)+B2 0.795  G(dadapt)+B0 0.627  diff-adapt-loss 0.819->0.726
+k=10 subject 3033: B2 0.691  G(same)+B2 0.709  B0 0.495  Classical+B0 0.603  G(same)+B0 0.600  G(diff)+B2 0.700  G(diff)+B0 0.648  G(dadapt)+B2 0.695  G(dadapt)+B0 0.656  diff-adapt-loss 0.833->0.718
+k=10 subject 3034: B2 0.617  G(same)+B2 0.589  B0 0.541  Classical+B0 0.509  G(same)+B0 0.520  G(diff)+B2 0.614  G(diff)+B0 0.509  G(dadapt)+B2 0.614  G(dadapt)+B0 0.518  diff-adapt-loss 0.798->0.694
+k=10 subject 3035: B2 0.850  G(same)+B2 0.856  B0 0.789  Classical+B0 0.764  G(same)+B0 0.691  G(diff)+B2 0.856  G(diff)+B0 0.762  G(dadapt)+B2 0.855  G(dadapt)+B0 0.755  diff-adapt-loss 0.780->0.701
+k=10 subject 3036: B2 0.656  G(same)+B2 0.639  B0 0.544  Classical+B0 0.500  G(same)+B0 0.494  G(diff)+B2 0.656  G(diff)+B0 0.530  G(dadapt)+B2 0.656  G(dadapt)+B0 0.533  diff-adapt-loss 0.783->0.724
+k=10 subject 3037: B2 0.685  G(same)+B2 0.671  B0 0.542  Classical+B0 0.545  G(same)+B0 0.567  G(diff)+B2 0.695  G(diff)+B0 0.536  G(dadapt)+B2 0.706  G(dadapt)+B0 0.553  diff-adapt-loss 0.842->0.708
+k=10 subject 3038: B2 0.718  G(same)+B2 0.695  B0 0.585  Classical+B0 0.579  G(same)+B0 0.553  G(diff)+B2 0.723  G(diff)+B0 0.620  G(dadapt)+B2 0.718  G(dadapt)+B0 0.611  diff-adapt-loss 0.762->0.700
+k=10 subject 3039: B2 0.867  G(same)+B2 0.889  B0 0.617  Classical+B0 0.785  G(same)+B0 0.862  G(diff)+B2 0.864  G(diff)+B0 0.748  G(dadapt)+B2 0.862  G(dadapt)+B0 0.744  diff-adapt-loss 0.747->0.678
+k=10 subject 3040: B2 0.665  G(same)+B2 0.653  B0 0.569  Classical+B0 0.557  G(same)+B0 0.530  G(diff)+B2 0.660  G(diff)+B0 0.527  G(dadapt)+B2 0.659  G(dadapt)+B0 0.506  diff-adapt-loss 0.770->0.707
+k=10 subject 3042: B2 0.602  G(same)+B2 0.595  B0 0.573  Classical+B0 0.592  G(same)+B0 0.586  G(diff)+B2 0.606  G(diff)+B0 0.605  G(dadapt)+B2 0.618  G(dadapt)+B0 0.611  diff-adapt-loss 0.782->0.705
+k=10 subject 3043: B2 0.623  G(same)+B2 0.608  B0 0.548  Classical+B0 0.533  G(same)+B0 0.548  G(diff)+B2 0.612  G(diff)+B0 0.573  G(dadapt)+B2 0.620  G(dadapt)+B0 0.574  diff-adapt-loss 0.859->0.712
+k=10 subject 3044: B2 0.582  G(same)+B2 0.576  B0 0.521  Classical+B0 0.536  G(same)+B0 0.521  G(diff)+B2 0.579  G(diff)+B0 0.527  G(dadapt)+B2 0.576  G(dadapt)+B0 0.523  diff-adapt-loss 0.829->0.727
+k=10 subject 3045: B2 0.564  G(same)+B2 0.559  B0 0.474  Classical+B0 0.505  G(same)+B0 0.511  G(diff)+B2 0.559  G(diff)+B0 0.479  G(dadapt)+B2 0.558  G(dadapt)+B0 0.488  diff-adapt-loss 0.832->0.717
+k=10 subject 3046: B2 0.638  G(same)+B2 0.630  B0 0.532  Classical+B0 0.542  G(same)+B0 0.538  G(diff)+B2 0.635  G(diff)+B0 0.506  G(dadapt)+B2 0.636  G(dadapt)+B0 0.514  diff-adapt-loss 0.778->0.685
+k=10 subject 3047: B2 0.664  G(same)+B2 0.655  B0 0.574  Classical+B0 0.509  G(same)+B0 0.541  G(diff)+B2 0.650  G(diff)+B0 0.553  G(dadapt)+B2 0.642  G(dadapt)+B0 0.585  diff-adapt-loss 0.792->0.714
+k=10 subject 3048: B2 0.632  G(same)+B2 0.624  B0 0.661  Classical+B0 0.706  G(same)+B0 0.641  G(diff)+B2 0.632  G(diff)+B0 0.714  G(dadapt)+B2 0.635  G(dadapt)+B0 0.711  diff-adapt-loss 0.805->0.707
+k=10 subject 3049: B2 0.776  G(same)+B2 0.770  B0 0.524  Classical+B0 0.506  G(same)+B0 0.544  G(diff)+B2 0.783  G(diff)+B0 0.538  G(dadapt)+B2 0.779  G(dadapt)+B0 0.515  diff-adapt-loss 0.796->0.723
+k=10 subject 3050: B2 0.682  G(same)+B2 0.676  B0 0.521  Classical+B0 0.523  G(same)+B0 0.530  G(diff)+B2 0.682  G(diff)+B0 0.511  G(dadapt)+B2 0.676  G(dadapt)+B0 0.524  diff-adapt-loss 0.814->0.726
+k=10 subject 3051: B2 0.709  G(same)+B2 0.703  B0 0.524  Classical+B0 0.582  G(same)+B0 0.605  G(diff)+B2 0.705  G(diff)+B0 0.555  G(dadapt)+B2 0.705  G(dadapt)+B0 0.553  diff-adapt-loss 0.769->0.690
+k=10 subject 3052: B2 0.852  G(same)+B2 0.808  B0 0.573  Classical+B0 0.715  G(same)+B0 0.623  G(diff)+B2 0.853  G(diff)+B0 0.708  G(dadapt)+B2 0.853  G(dadapt)+B0 0.712  diff-adapt-loss 0.795->0.714
+k=10 subject 3053: B2 0.752  G(same)+B2 0.741  B0 0.620  Classical+B0 0.511  G(same)+B0 0.621  G(diff)+B2 0.758  G(diff)+B0 0.539  G(dadapt)+B2 0.750  G(dadapt)+B0 0.556  diff-adapt-loss 0.836->0.699
+k=10 subject 3054: B2 0.714  G(same)+B2 0.732  B0 0.547  Classical+B0 0.523  G(same)+B0 0.486  G(diff)+B2 0.735  G(diff)+B0 0.538  G(dadapt)+B2 0.730  G(dadapt)+B0 0.545  diff-adapt-loss 0.827->0.702
+k=10 subject 3055: B2 0.921  G(same)+B2 0.932  B0 0.888  Classical+B0 0.874  G(same)+B0 0.935  G(diff)+B2 0.926  G(diff)+B0 0.900  G(dadapt)+B2 0.921  G(dadapt)+B0 0.885  diff-adapt-loss 0.775->0.679
+k=10 subject 3056: B2 0.920  G(same)+B2 0.879  B0 0.914  Classical+B0 0.977  G(same)+B0 0.952  G(diff)+B2 0.902  G(diff)+B0 0.923  G(dadapt)+B2 0.908  G(dadapt)+B0 0.918  diff-adapt-loss 0.753->0.684
+k=10 subject 3057: B2 0.605  G(same)+B2 0.586  B0 0.542  Classical+B0 0.676  G(same)+B0 0.620  G(diff)+B2 0.612  G(diff)+B0 0.638  G(dadapt)+B2 0.614  G(dadapt)+B0 0.642  diff-adapt-loss 0.780->0.644
+k=10 subject 3058: B2 0.808  G(same)+B2 0.786  B0 0.527  Classical+B0 0.508  G(same)+B0 0.548  G(diff)+B2 0.809  G(diff)+B0 0.523  G(dadapt)+B2 0.814  G(dadapt)+B0 0.524  diff-adapt-loss 0.819->0.687
+k=10 subject 3059: B2 0.724  G(same)+B2 0.710  B0 0.583  Classical+B0 0.607  G(same)+B0 0.669  G(diff)+B2 0.702  G(diff)+B0 0.612  G(dadapt)+B2 0.705  G(dadapt)+B0 0.593  diff-adapt-loss 0.799->0.613
+k=10 subject 3060: B2 0.771  G(same)+B2 0.759  B0 0.521  Classical+B0 0.533  G(same)+B0 0.511  G(diff)+B2 0.779  G(diff)+B0 0.529  G(dadapt)+B2 0.773  G(dadapt)+B0 0.545  diff-adapt-loss 0.779->0.694
+k=10 subject 3061: B2 0.926  G(same)+B2 0.930  B0 0.547  Classical+B0 0.633  G(same)+B0 0.641  G(diff)+B2 0.939  G(diff)+B0 0.533  G(dadapt)+B2 0.936  G(dadapt)+B0 0.538  diff-adapt-loss 0.749->0.695
+k=10 subject 3062: B2 0.923  G(same)+B2 0.914  B0 0.588  Classical+B0 0.756  G(same)+B0 0.632  G(diff)+B2 0.932  G(diff)+B0 0.629  G(dadapt)+B2 0.926  G(dadapt)+B0 0.632  diff-adapt-loss 0.725->0.688
+k=10 subject 3063: B2 0.753  G(same)+B2 0.764  B0 0.536  Classical+B0 0.542  G(same)+B0 0.520  G(diff)+B2 0.752  G(diff)+B0 0.541  G(dadapt)+B2 0.761  G(dadapt)+B0 0.515  diff-adapt-loss 0.724->0.693
+k=10 subject 3064: B2 0.576  G(same)+B2 0.555  B0 0.533  Classical+B0 0.486  G(same)+B0 0.467  G(diff)+B2 0.580  G(diff)+B0 0.506  G(dadapt)+B2 0.588  G(dadapt)+B0 0.533  diff-adapt-loss 0.788->0.684
+k=10 subject 3065: B2 0.864  G(same)+B2 0.861  B0 0.555  Classical+B0 0.783  G(same)+B0 0.691  G(diff)+B2 0.871  G(diff)+B0 0.603  G(dadapt)+B2 0.868  G(dadapt)+B0 0.626  diff-adapt-loss 0.753->0.706
+k=10 subject 3066: B2 0.627  G(same)+B2 0.609  B0 0.508  Classical+B0 0.536  G(same)+B0 0.535  G(diff)+B2 0.642  G(diff)+B0 0.536  G(dadapt)+B2 0.639  G(dadapt)+B0 0.529  diff-adapt-loss 0.782->0.752
+k=10 subject 3067: B2 0.595  G(same)+B2 0.586  B0 0.524  Classical+B0 0.514  G(same)+B0 0.505  G(diff)+B2 0.594  G(diff)+B0 0.515  G(dadapt)+B2 0.588  G(dadapt)+B0 0.497  diff-adapt-loss 0.791->0.722
+k=10 subject 3068: B2 0.574  G(same)+B2 0.579  B0 0.502  Classical+B0 0.470  G(same)+B0 0.486  G(diff)+B2 0.559  G(diff)+B0 0.509  G(dadapt)+B2 0.573  G(dadapt)+B0 0.503  diff-adapt-loss 0.732->0.661
+k=10 subject 3069: B2 0.945  G(same)+B2 0.936  B0 0.612  Classical+B0 0.682  G(same)+B0 0.594  G(diff)+B2 0.945  G(diff)+B0 0.608  G(dadapt)+B2 0.941  G(dadapt)+B0 0.618  diff-adapt-loss 0.812->0.728
+k=10 subject 3070: B2 0.630  G(same)+B2 0.618  B0 0.512  Classical+B0 0.508  G(same)+B0 0.521  G(diff)+B2 0.629  G(diff)+B0 0.517  G(dadapt)+B2 0.629  G(dadapt)+B0 0.518  diff-adapt-loss 0.728->0.691
+k=10 subject 3071: B2 0.694  G(same)+B2 0.683  B0 0.518  Classical+B0 0.520  G(same)+B0 0.509  G(diff)+B2 0.694  G(diff)+B0 0.508  G(dadapt)+B2 0.700  G(dadapt)+B0 0.498  diff-adapt-loss 0.774->0.686
+k=10 subject 3072: B2 0.644  G(same)+B2 0.629  B0 0.582  Classical+B0 0.526  G(same)+B0 0.539  G(diff)+B2 0.644  G(diff)+B0 0.518  G(dadapt)+B2 0.652  G(dadapt)+B0 0.530  diff-adapt-loss 0.720->0.689
+k=10 subject 3073: B2 0.820  G(same)+B2 0.789  B0 0.815  Classical+B0 0.833  G(same)+B0 0.709  G(diff)+B2 0.833  G(diff)+B0 0.647  G(dadapt)+B2 0.820  G(dadapt)+B0 0.626  diff-adapt-loss 0.768->0.729
+k=10 subject 3074: B2 0.827  G(same)+B2 0.820  B0 0.492  Classical+B0 0.536  G(same)+B0 0.621  G(diff)+B2 0.824  G(diff)+B0 0.524  G(dadapt)+B2 0.826  G(dadapt)+B0 0.511  diff-adapt-loss 0.730->0.671
+k=10 subject 3075: B2 0.730  G(same)+B2 0.730  B0 0.502  Classical+B0 0.536  G(same)+B0 0.533  G(diff)+B2 0.738  G(diff)+B0 0.514  G(dadapt)+B2 0.735  G(dadapt)+B0 0.517  diff-adapt-loss 0.758->0.676
+k=10 subject 3076: B2 0.955  G(same)+B2 0.974  B0 0.641  Classical+B0 0.817  G(same)+B0 0.923  G(diff)+B2 0.961  G(diff)+B0 0.730  G(dadapt)+B2 0.961  G(dadapt)+B0 0.718  diff-adapt-loss 0.680->0.637
+k=10 subject 3077: B2 0.536  G(same)+B2 0.548  B0 0.468  Classical+B0 0.500  G(same)+B0 0.489  G(diff)+B2 0.547  G(diff)+B0 0.495  G(dadapt)+B2 0.556  G(dadapt)+B0 0.495  diff-adapt-loss 0.767->0.727
+k=10 subject 3078: B2 0.691  G(same)+B2 0.689  B0 0.497  Classical+B0 0.538  G(same)+B0 0.541  G(diff)+B2 0.711  G(diff)+B0 0.521  G(dadapt)+B2 0.695  G(dadapt)+B0 0.521  diff-adapt-loss 0.791->0.718
+k=10 subject 3079: B2 0.936  G(same)+B2 0.967  B0 0.638  Classical+B0 0.933  G(same)+B0 0.947  G(diff)+B2 0.944  G(diff)+B0 0.867  G(dadapt)+B2 0.941  G(dadapt)+B0 0.873  diff-adapt-loss 0.811->0.705
+k=10 subject 3080: B2 0.611  G(same)+B2 0.605  B0 0.485  Classical+B0 0.467  G(same)+B0 0.514  G(diff)+B2 0.612  G(diff)+B0 0.467  G(dadapt)+B2 0.606  G(dadapt)+B0 0.474  diff-adapt-loss 0.766->0.698
+k=10 subject 3081: B2 0.603  G(same)+B2 0.605  B0 0.512  Classical+B0 0.527  G(same)+B0 0.526  G(diff)+B2 0.617  G(diff)+B0 0.544  G(dadapt)+B2 0.589  G(dadapt)+B0 0.545  diff-adapt-loss 0.767->0.721
+k=10 subject 3082: B2 0.589  G(same)+B2 0.597  B0 0.533  Classical+B0 0.524  G(same)+B0 0.530  G(diff)+B2 0.609  G(diff)+B0 0.535  G(dadapt)+B2 0.609  G(dadapt)+B0 0.530  diff-adapt-loss 0.779->0.715
+k=10 subject 3083: B2 0.717  G(same)+B2 0.726  B0 0.524  Classical+B0 0.547  G(same)+B0 0.529  G(diff)+B2 0.729  G(diff)+B0 0.524  G(dadapt)+B2 0.729  G(dadapt)+B0 0.518  diff-adapt-loss 0.846->0.709
+k=10 subject 3084: B2 0.759  G(same)+B2 0.768  B0 0.650  Classical+B0 0.676  G(same)+B0 0.762  G(diff)+B2 0.761  G(diff)+B0 0.673  G(dadapt)+B2 0.758  G(dadapt)+B0 0.659  diff-adapt-loss 0.782->0.693
+k=10 subject 3085: B2 0.723  G(same)+B2 0.703  B0 0.580  Classical+B0 0.658  G(same)+B0 0.705  G(diff)+B2 0.727  G(diff)+B0 0.565  G(dadapt)+B2 0.732  G(dadapt)+B0 0.564  diff-adapt-loss 0.826->0.686
+k=10 subject 3086: B2 0.744  G(same)+B2 0.758  B0 0.483  Classical+B0 0.542  G(same)+B0 0.511  G(diff)+B2 0.745  G(diff)+B0 0.529  G(dadapt)+B2 0.744  G(dadapt)+B0 0.498  diff-adapt-loss 0.802->0.720
+k=10 subject 3087: B2 0.773  G(same)+B2 0.750  B0 0.470  Classical+B0 0.548  G(same)+B0 0.558  G(diff)+B2 0.761  G(diff)+B0 0.471  G(dadapt)+B2 0.767  G(dadapt)+B0 0.476  diff-adapt-loss 0.698->0.642
+k=10 B2            0.727 +- 0.115
+k=10 G(same)+B2    0.723 +- 0.118  vs B2 -0.004 (29/54 better/worse, p=0.007)
+k=10 B0            0.580 +- 0.105
+k=10 Classical+B0  0.609 +- 0.124  vs B0 +0.030 (56/29 better/worse, p=0.000)
+k=10 G(same)+B0    0.608 +- 0.120  vs B0 +0.028 (55/29 better/worse, p=0.001)
+k=10 G(diff)+B2    0.729 +- 0.116  vs B2 +0.003 (51/29 better/worse, p=0.003)
+k=10 G(diff)+B0    0.593 +- 0.109  vs B0 +0.014 (56/30 better/worse, p=0.007)
+k=10 G(dadapt)+B2  0.729 +- 0.115  vs B2 +0.003 (47/33 better/worse, p=0.014)
+k=10 G(dadapt)+B0  0.594 +- 0.107  vs B0 +0.014 (55/31 better/worse, p=0.004)
