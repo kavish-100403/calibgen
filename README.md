@@ -30,7 +30,13 @@ In short:
 - Token-based generators hurt the pre-trained decoder. Generator metrics improved for weeks without
   any downstream gain.
 - A diffusion model on the continuous signal is the first generator that does not hurt the pre-trained
-  decoder. The gain is small (+0.25 points) but consistent, which points to the tokenizer as the bottleneck.
+  decoder. The gain is small (+0.2 to +0.3 points) but was found in four separate runs, which points to the
+  tokenizer as the bottleneck.
+- Why the gain on B2 stays small (Exp 19): pre-training is worth about 33 real calibration trials per
+  class, and after that each extra real trial adds only 0.15 points to B2. Measured in real trials saved
+  at k = 10, diffusion samples are worth 1.5 trials per class on top of B2; from scratch, GPT samples save
+  3.7 and classical augmentation 4.0. A larger diffusion model (Exp 16), 57% more training data (Exp 17)
+  and per-user fine-tuning (Exp 18) did not change the gain on B2.
 
 ## Repository layout
 
@@ -101,6 +107,21 @@ python scripts/exp9_downstream.py --eval dreyer2023 --no-plus --ks 10 --diff dif
 # 5. Exp 17 (exploratory): more training data for diffusion; the whole chain is in hpc/exp17_job.sbatch
 python scripts/preprocess_extra.py --dataset wang2026             # also guttmannflury2025, chang2025, forenzo2023
 python scripts/exp17_quality.py wang2026 guttmannflury2025 chang2025 forenzo2023
+
+# 6. Exp 18 (exploratory): fine-tune the diffusion model on each user's calibration trials
+python scripts/exp9_downstream.py --eval dreyer2023 --no-plus --ks 10 --diff diffusion_v1 \
+    --diff-strength 0.35 --diff-guidance 1 --diff-adapt-steps 200 --out exp18_dreyer.json
+python scripts/exp17_compare.py exp18_dreyer.json "G(dadapt)"     # adapted vs unadapted
+
+# 7. Exp 19 (exploratory): very low calibration, and calibration trials saved
+python scripts/exp9_downstream.py --eval dreyer2023 --no-plus --ks 2 3 5 --diff diffusion_v1 \
+    --diff-strength 0.35 --diff-guidance 1 --out exp19_dreyer.json
+python scripts/exp9_downstream.py --eval dreyer2023 --no-plus --baselines-only \
+    --ks 10 15 20 30 40 --out exp19_baselines.json                  # B0/B2 alone, more real trials
+python scripts/exp19_trials_saved.py                                # -> results/gpt/exp19_trials_saved.json
+
+# 8. report figures
+python scripts/make_report_figures.py
 ```
 
 The exact command and settings of each experiment are in its job script (`hpc/exp*_job.sbatch`) and

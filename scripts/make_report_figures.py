@@ -1,8 +1,11 @@
 """Figures for the final report (report/final/figures/).
   pipeline.png             system design diagram
   intermediate_vs_down.png (a) generator quality vs downstream effect on B2, (b) gain by regime
+  generators_and_k.png     (a) generators added to B2 on Dreyer2023, (b) gain vs calibration size
+  trials_saved.png         Exp 19: (a) decoders alone vs real trials, (b) real trials saved by synthetic trials
 Numbers are taken from results/EXPERIMENT_LOG.md (Exp 6-9, primary and exploratory Day-2 runs).
-    python scripts/make_report_figures.py
+    python scripts/make_report_figures.py                 # all figures
+    python scripts/make_report_figures.py trials_saved    # only the Exp 19 figure
 """
 from pathlib import Path
 
@@ -167,8 +170,66 @@ def generators_and_k():
     plt.close(fig)
 
 
+def trials_saved():
+    """Exp 19: (a) decoders alone vs real trials per class, (b) real trials saved by synthetic trials (k=10)."""
+    import json
+    import numpy as np
+    T = json.loads((RES / "exp19_trials_saved.json").read_text())
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 2.4), gridspec_kw=dict(width_ratios=[1.05, 1], wspace=.85))
+    rng = np.random.default_rng(0)
+    for reg, col, lab in (("B2", BLUE, "B2 pre-trained + fine-tuned"), ("B0", ORANGE, "B0 from scratch")):
+        ks = sorted(int(k) for k in T["ref"][reg])
+        A = np.array([[T["ref"][reg][str(k)][s] for k in ks] for s in sorted(T["ref"][reg]["10"])]) * 100
+        boot = np.array([A[rng.integers(0, len(A), len(A))].mean(0) for _ in range(2000)])
+        lo, hi = np.percentile(boot, [2.5, 97.5], axis=0)
+        a.fill_between(ks, lo, hi, color=col, alpha=.18, lw=0)
+        a.plot(ks, A.mean(0), marker="o", ms=3.5, lw=1.6, color=col, label=lab,
+               markeredgecolor="white", markeredgewidth=.6)
+    a.annotate("", xy=(2, 70.6), xytext=(35, 70.6), arrowprops=dict(arrowstyle="-|>", color=INK2, lw=.8))
+    a.text(8.4, 67.3, "pre-training $\\approx$ 33 trials/class", fontsize=6.3, color=INK2, ha="center")
+    a.set_xscale("log")
+    a.set_xticks([2, 3, 5, 10, 20, 40])
+    a.set_xticklabels(["2", "3", "5", "10", "20", "40"])
+    a.minorticks_off()
+    a.set_xlabel("real calibration trials per class ($k$)")
+    a.set_ylabel("accuracy (%)")
+    a.grid(axis="y", color=GRID, lw=.6, zorder=0)
+    a.legend(frameon=False, fontsize=6.3, loc="upper left", bbox_to_anchor=(0, .5))
+    a.set_title("(a) Decoders alone, Dreyer2023 (86 subjects)", fontsize=8, color=INK, loc="left")
+
+    order = [("B0", "Classical+B0", "classical augmentation"), ("B0", "G(same)+B0", "GPT samples"),
+             ("B0", "G(diff)+B0", "diffusion samples"), ("B2", "G(diff)+B2", "diffusion samples"),
+             ("B2", "G(same)+B2", "GPT samples")]
+    rows = {(r["regime"], r["method"]): r for r in T["rows"] if r["k"] == 10}
+    for i, (reg, m, lab) in enumerate(order):
+        r = rows[(reg, m)]
+        y, col = len(order) - 1 - i, ORANGE if reg == "B0" else BLUE
+        b.barh(y, r["saved"], height=.6, color=col, zorder=2)
+        b.errorbar(r["saved"], y, xerr=[[r["saved"] - r["ci"][0]], [r["ci"][1] - r["saved"]]], color=INK,
+                   lw=.8, capsize=2.5, zorder=3)
+        v = f"{r['saved']:+.1f}".replace("-", MINUS)
+        b.text(r["ci"][1] + .3 if r["saved"] > 0 else r["ci"][0] - .3, y, v, va="center",
+               ha="left" if r["saved"] > 0 else "right", fontsize=6.3, color=INK)
+    b.set_yticks(range(len(order)))
+    b.set_yticklabels([f"{lab} + {reg}" for reg, _, lab in order][::-1], fontsize=6.5)
+    b.axvline(0, color=INK2, lw=.8)
+    b.set_xlim(-8, 6.5)
+    b.set_xticks([-6, -4, -2, 0, 2, 4, 6])
+    b.set_xticklabels([f"{t:+d}".replace("-", MINUS) if t else "0" for t in (-6, -4, -2, 0, 2, 4, 6)])
+    b.set_xlabel("real trials per class saved at $k{=}10$ (95% CI)")
+    b.grid(axis="x", color=GRID, lw=.6, zorder=0)
+    b.set_title("(b) What 100 synthetic trials/class are worth", fontsize=8, color=INK, loc="left")
+    fig.savefig(OUT / "trials_saved.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["trials_saved"]:
+        trials_saved()
+        raise SystemExit
     pipeline()
     intermediate_vs_downstream()
     generators_and_k()
+    trials_saved()
     print("saved to", OUT)

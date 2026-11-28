@@ -398,33 +398,20 @@ Fig.~\ref{fig:main} summarizes these results.
 
 The clearest way to judge a synthetic trial is against a real one. In Exp~19 (exploratory, after the
 freeze) we measured both decoders on the 86 Dreyer subjects with 2 to 40 real trials per class
-(Table~\ref{tab:value}) and expressed each method's gain as \emph{calibration trials saved}: the number
+(Fig.~\ref{fig:value}) and expressed each method's gain as \emph{calibration trials saved}: the number
 of extra real trials per class the decoder alone needs to reach the same accuracy (interpolated in
 $\log k$; 95\% bootstrap intervals over subjects).
 
-\begin{fixedtable}
-\captionof{table}{Dreyer2023, 86 subjects. Top: decoders alone vs.\ real trials per class. Bottom:
-real trials per class saved by 100 synthetic trials per class at $k{=}10$ [95\% interval].}
-\label{tab:value}
-\footnotesize
-\begin{tabular}{@{}lcccccccc@{}}
-\toprule
-$k$ & 2 & 3 & 5 & 10 & 15 & 20 & 30 & 40\\
-\midrule
-B2 & .706 & .709 & .718 & .727 & .734 & .743 & .760 & .772\\
-B0 & .522 & .531 & .552 & .580 & .616 & .650 & .684 & .725\\
-\bottomrule
-\end{tabular}\\[3pt]
-\begin{tabular}{@{}lcc@{}}
-\toprule
-Synthetic source ($k{=}10$) & added to B0 & added to B2\\
-\midrule
-classical augmentation & +4.0 [2.2, 5.7] & --\\
-GPT, same-class context & +3.7 [2.0, 5.8] & $-$2.7 [$-$5.3, $-$0.6]\\
-diffusion (SDEdit 0.35) & +1.6 [0.3, 2.7] & +1.5 [0.4, 3.4]\\
-\bottomrule
-\end{tabular}
-\end{fixedtable}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{trials_saved.png}
+\caption{Exp 19, Dreyer2023, 86 new subjects. (a) The decoders alone vs.\ real calibration trials per
+class (mean, 95\% bootstrap band): B2 with 2 trials equals B0 with about 35, and gains only 0.15 points
+per further real trial. (b) Real trials per class saved by 100 synthetic trials per class at $k{=}10$
+(how many more real trials the decoder alone needs for the same accuracy; 95\% bootstrap intervals).
+Orange: added to B0; blue: added to B2.}
+\label{fig:value}
+\end{figure*}
 
 Three observations explain the whole project.
 \begin{itemize}
@@ -465,8 +452,9 @@ altogether did: the diffusion model (Exp~15) is the only generator that did not 
 tokens; class use is much stronger on training subjects (likelihood classification .87--.91 vs.\
 .58--.60 after margin fine-tuning).
 \item \B{Why B2 is hard to beat.} Pre-training on 94 subjects already gives the decoder the
-population prior that the generator learns from the same data; the generator can only add
-user-specific information, and it carries that information mostly in the class-irrelevant part.
+population prior that the generator learns from the same data, worth $\sim$33 real trials per class
+(Sec.~\ref{sec:value}); the generator can only add user-specific information, and it carries that
+information mostly in the class-irrelevant part.
 \item \B{Per subject.} Losses concentrate on subjects where B2 is already confident or where real ERD
 is weak (IV-2a S4 and S9 in the primary test).
 \end{itemize}
@@ -508,9 +496,10 @@ calibration size bounds what synthetic trials can add; for B2 it was small from 
 \begin{itemize}
 \item Nine IV-2a test subjects give low power; the scratch-regime IV-2a gain ($p{=}.36$) is not
 significant on its own and was run after the primary test (the Dreyer2023 test supplies the power).
-\item The generator's scratch-regime gain equals, but does not exceed, classical augmentation.
-\item The diffusion gain on B2 (+0.2 to +0.3 points) is statistically reliable but worth only about one
-to two real trials; it was tested on one evaluation dataset and one decoder.
+\item The GPT's scratch-regime gain equals, but does not exceed, classical augmentation (3.7 vs.\ 4.0
+real trials saved); the diffusion samples, whose noise level was chosen for B2, save fewer (1.6).
+\item The diffusion gain on B2 (+0.2 to +0.3 points) is statistically reliable but worth only about 1.5
+real trials per class; it was tested on one evaluation dataset and one decoder.
 \item The trial-equivalents in Sec.~\ref{sec:value} interpolate between measured calibration sizes and
 are averages over subjects.
 \item One decoder architecture (EEGNet), binary left/right imagery only.
