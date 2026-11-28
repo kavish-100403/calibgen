@@ -50,7 +50,10 @@ PhysioNet subjects, +2.9 on IV-2a, and, in a pre-registered confirmation on 86 n
 unseen dataset (Dreyer2023), +2.8 points (58/28 subjects better, $p{=}.0004$), on par with classical
 augmentation. Removing the tokenizer changed the picture: diffusion samples, seeded from one real trial
 of the user, are the first that do not hurt the pre-trained decoder, giving a small but consistent gain in
-a pre-registered test (+0.2 points, 50/34 subjects better, $p{=}.022$), replicated in a follow-up (+0.3, 52/30, $p{=}.003$). Throughout, generator-side
+a pre-registered test (+0.2 points, 50/34 subjects better, $p{=}.022$), replicated three times (+0.3 each,
+$p{e}.014$). The size of this gain is set by the decoder, not the generator: for the
+pre-trained decoder an extra \emph{real} trial is worth only $\sim$0.2 points, so a larger model, more
+training data and per-user fine-tuning of the generator did not change it. Throughout, generator-side
 metrics improved while the benefit for the pre-trained decoder did not, which is our main lesson.
 \end{abstract}
 
@@ -77,6 +80,11 @@ subjects of a different dataset.
 (2) A tokenized GPT generator for EEG that conditions on the class and on a real trial of the user.
 (3) A clear negative result for the primary question and a positive result in the scratch regime,
 with an analysis of why generator quality and downstream utility diverge.
+(4) A diffusion generator seeded from the user's own trials, the only generator that helps the
+pre-trained decoder (small, found in four separate runs on 86 new subjects).
+(5) An explanation in terms of the value of a real trial: for the pre-trained decoder each extra real
+calibration trial is worth only $\sim$0.2 points, which bounds what any synthetic trial can add
+(Sec.~\ref{sec:value}).
 
 % ===========================================================================
 \section{Data and Protocol}
@@ -92,7 +100,7 @@ Dataset & Subj. & Trials & Use\\
 BCI IV-2a~\cite{tangermann2012} & 9 & 2,592 & Day 1: tuning; Day 2: test (opened once)\\
 PhysioNet MMI~\cite{goldberger2000,schalk2004} & 109 & 9,795 & pre-training (94); 15 held out for selection\\
 OpenBMI~\cite{lee2019} & 54 & 21,600 & extra generator / decoder pre-training\\
-Dreyer2023~\cite{dreyer2023} & 86 & 20,552 & evaluation only (Exp 11--17)\\
+Dreyer2023~\cite{dreyer2023} & 86 & 20,552 & evaluation only (Exp 11--19)\\
 \bottomrule
 \end{tabular}
 \end{fixedtable}
@@ -349,6 +357,13 @@ On Dreyer, with both models in the same run, the new model was identical to the 
 (+0.00 points, 32/35, $p{=}.95$) and from scratch (+0.05, $p{=}.68$); the original model's gain over B2
 replicated a third time (+0.3, 51/29, $p{=}.004$). More subjects from other recording setups did not
 improve the generator.
+
+\B{Exp 18: per-user diffusion (exploratory, after the freeze).} Before sampling, we fine-tuned a copy of
+the diffusion model on each user's own 20 calibration trials (200 steps, chosen on PhysioNet by a
+pre-registered rule; the loss fell only slightly, .68$\rightarrow$.65, so the 20 trials were not
+memorized). On Dreyer the adapted samples were identical to the unadapted ones on B2 ($-0.02$ points,
+34/39, $p{=}.83$; \B{not met}) and from scratch (+0.08, $p{=}.60$), while the unadapted gain over B2
+replicated a fourth time (+0.3, 51/29, $p{=}.003$).
 Fig.~\ref{fig:gen} summarizes the generators on Dreyer.
 
 \begin{figure*}[!t]
@@ -375,6 +390,30 @@ subjects better/worse; IV-2a bars are the primary (B2) and exploratory (B0) Day-
 \end{figure*}
 
 Fig.~\ref{fig:main} summarizes these results.
+
+% ===========================================================================
+\section{Discussion: What Is a Real Trial Worth?}
+\label{sec:value}
+
+The clearest way to judge a synthetic trial is against a real one. On the 86 Dreyer subjects, B2
+rises from .706 with 2 real trials per class to .709, .718 and .727 with 3, 5 and 10: going from 5 to 10
+real trials adds 0.9 points, about \B{0.2 points per real trial}. B0 gains 2.8 points over the same
+step, about 0.6 points per real trial. This gives a simple bound. Even a perfect generator, whose samples
+were indistinguishable from new real trials of the user, could add only what more real trials add, and
+for B2 that is little: the decoder already holds the population prior from 94 subjects, and a few
+of the user's trials are enough to adapt it. Against this bound the results become consistent:
+\begin{itemize}
+\item The diffusion gain on B2 (+0.2 to +0.3 points, in four separate runs) is worth about one to two
+real trials per class: small, but in the range the bound allows.
+\item Every lever that improves the generator itself (a 3.6$\times$ larger model, Exp~16; 57\% more
+training data, Exp~17; classifier feedback, Exp~12; per-user fine-tuning, Exp~14 and~18) leaves the B2
+gain unchanged, because the limit is in what B2 can still learn, not in sample quality.
+\item From scratch, real trials are worth three times as much, and the generator's +2.8 points at
+$k{=}10$ is as large as the whole gain from 5 to 10 real trials per class; since each extra trial is
+worth less as $k$ grows, this is a saving of at least 5 trials per class.
+\end{itemize}
+Generation therefore pays where calibration data are the decoder's main source of information, and
+cannot pay much where a pre-trained model has already supplied it.
 
 % ===========================================================================
 \section{Failure Analysis}
@@ -429,6 +468,8 @@ classification, shortcut removal, held-out loss) without any downstream effect.
 had to add user-specific class information, a much harder target than ``more data''.
 \item \B{A held-out-subject downstream test is a good predictor.} It predicted the Day-2 result
 ($-2.2$ expected, $-1.2$ observed) and the direction in the scratch regime ($+5.0$ vs.\ $+2.9$).
+\item \B{Measure what a real trial is worth first.} The slope of the baseline's accuracy over
+calibration size bounds what synthetic trials can add; for B2 it was small from the start.
 \item \B{Single-subject smoke tests mislead.} An early $+17$-point gain on one subject became $+2$--3 overall.
 \end{itemize}
 
@@ -439,8 +480,10 @@ had to add user-specific class information, a much harder target than ``more dat
 \item Nine IV-2a test subjects give low power; the scratch-regime IV-2a gain ($p{=}.36$) is not
 significant on its own and was run after the primary test (the Dreyer2023 test supplies the power).
 \item The generator's scratch-regime gain equals, but does not exceed, classical augmentation.
-\item The diffusion gain on B2 (+0.2 points) is statistically reliable but far too small to shorten
-calibration in practice; it was tested on one dataset and one decoder.
+\item The diffusion gain on B2 (+0.2 to +0.3 points) is statistically reliable but worth only about one
+to two real trials; it was tested on one evaluation dataset and one decoder.
+\item The trial-equivalents in Sec.~\ref{sec:value} interpolate between measured calibration sizes and
+are averages over subjects.
 \item One decoder architecture (EEGNet), binary left/right imagery only.
 \item Results differ by up to $\sim$2 points between GPUs for the same seeds (laptop vs.\ A100), so only
 comparisons within one run are interpreted.
@@ -452,9 +495,10 @@ comparisons within one run are interpreted.
 \section{Future Directions}
 
 \begin{itemize}
-\item \B{Adapt the diffusion model to each user}: a larger network (Exp 16) and 57\% more training
-trials (Exp 17) did not help, so the remaining lever is user-specific information, e.g.\ fine-tuning
-the diffusion model on the user's own calibration trials.
+\item \B{Use generation where real trials are scarce and valuable}: decoders without population
+pre-training (new devices, montages or paradigms with no large public dataset), where each synthetic
+trial replaces an expensive real one. On top of a pre-trained decoder, a larger network (Exp 16), more
+data (Exp 17) and per-user fine-tuning (Exp 18) all left the gain unchanged.
 \item \B{Stronger classifier-in-the-loop generation}: our filter-based feedback (Exp 12) raised class
 content only modestly; rewarding samples by how much they improve a decoder (a bilevel objective) is
 the natural next step.
@@ -471,7 +515,7 @@ substantially more subjects before scaling the GPT.
 Code, HPC job scripts, every pre-registration, and all result files are in the project repository
 (\texttt{github.com/kavish-100403/calibgen}); \texttt{results/EXPERIMENT\_LOG.md} records each
 experiment's plan before it was run and its outcome. Hardware: a laptop GTX 1650 (4\,GB) for data
-preparation, baselines, the IV-2a test and backups, and NYU CloudBurst A100 GPUs for Exp~7 and 11--17.
+preparation, baselines, the IV-2a test and backups, and NYU CloudBurst A100 GPUs for Exp~7 and 11--19.
 
 \begin{thebibliography}{99}
 \footnotesize

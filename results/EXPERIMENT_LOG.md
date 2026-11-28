@@ -898,3 +898,21 @@ Question (b), descriptive (no hypothesis test): how many real calibration trials
   Headline quantity, fixed now: G(diff)+B0 at k=10. Outside the measured range is reported as such (> 30 or < 0).
 - Check: B2/B0 at k=10 from the new run should reproduce Exp 15-17 (.727/.580) to within hardware noise.
 - Job hpc/exp19_job.sbatch (CloudBurst, resumable); analysis scripts/exp19_trials_saved.py. No IV-2a data.
+
+### Exp 18 CONFIRM result (Dreyer2023, 86 subjects, k=10, adapt steps=200; job 45462, 99 min in total)
+| method | acc | vs reference |
+|---|---|---|
+| B2 | .727 | |
+| G(diff)+B2 | .729 | +0.3, 51/29, p=.003 (vs B2) |
+| G(dadapt)+B2 | .729 | +0.3, 47/33, p=.014 (vs B2) |
+| B0 | .580 | |
+| Classical+B0 | .609 | +3.0, 56/29, p<.001 |
+| G(same)+B0 | .608 | +2.8, 55/29, p=.001 |
+| G(diff)+B0 | .593 | +1.4, 56/30, p=.007 |
+| G(dadapt)+B0 | .594 | +1.4, 55/31, p=.004 |
+- PRIMARY TEST (G(dadapt)+B2 vs G(diff)+B2): -0.02 points, 34/39 better/worse, p=.83 -> NOT MET.
+- Secondary: scratch regime adapted vs unadapted +0.08, 47/35, p=.60 (no difference). Unadapted G(diff)+B2
+  vs B2 replicated a fourth time (+0.3, p=.003).
+- Conclusion: fine-tuning the diffusion model on the user's 20 calibration trials does not change its
+  samples' value. With Exp 16 (larger model) and Exp 17 (more data), every generator-side lever leaves the
+  B2 gain at +0.3 points.
