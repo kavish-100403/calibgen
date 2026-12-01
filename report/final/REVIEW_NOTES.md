@@ -39,8 +39,21 @@ Three exploratory experiments were added after the freeze. Each was pre-register
   - Diffusion saves fewer trials from scratch (1.6) than the GPT or classical augmentation.
   - The trial-equivalents are interpolated.
 - **Future directions:** the first item is now "use generation where real trials are scarce".
-- **Length:** the report is 7 pages (was 6). Check against any page limit.
+## Format change (2026-12-01): NeurIPS, 8 pages maximum
+Per the course announcement of Nov 30, the report now uses the NeurIPS 2025 style
+(`neurips_2025.sty`, preprint mode, footer replaced with the course name). It is 8 pages including
+references; the main text ends on page 7.
+To fit, the text was condensed; no result or number was changed:
+- Exp 7–9 and 12 are merged into one paragraph, "Levers on the GPT that did not help B2".
+- Exp 16–18 are merged into one paragraph on replications.
+- Exp 10 moved into the failure analysis.
+- Trade-offs and Lessons share a section, as do Limitations and Future directions.
+- A short Conclusion was added.
+- Table 3 drops three rows (GPT w=0, no margin, B2+, and scratch classifier feedback); they remain in
+  the experiment log.
+- Table 2 and the accuracy-vs-k figure sit side by side.
+The IEEE version is in git history (commit 2dfefa9).
 
 ## Please check
-- The framing in Section VII: is "the decoder, not the generator, sets the limit" convincing?
+- The framing in Section 6, "What Is a Real Trial Worth?": is "the decoder, not the generator, sets the limit" convincing?
 - Whether Fig. 5 should replace one of the older figures for the demo.
